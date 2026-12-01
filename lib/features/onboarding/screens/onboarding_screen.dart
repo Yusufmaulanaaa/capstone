@@ -83,7 +83,7 @@ class OnboardingScreen extends ConsumerWidget {
                           icon: Icons.arrow_forward_rounded,
                           onTap: () async {
                             await ref.read(settingsProvider.notifier).markFirstLaunchSeen();
-                            if (context.mounted) context.goNamed('login');
+                            if (context.mounted) context.goNamed('register');
                           },
                         ),
                         const SizedBox(height: 10),
@@ -94,18 +94,7 @@ class OnboardingScreen extends ConsumerWidget {
                             if (context.mounted) context.goNamed('register');
                           },
                         ),
-                        const SizedBox(height: 8),
-                        TextButton(
-                          onPressed: () async {
-                            await ref.read(settingsProvider.notifier).setGuestMode(true);
-                            await ref.read(settingsProvider.notifier).markFirstLaunchSeen();
-                            if (context.mounted) context.goNamed('home');
-                          },
-                          child: const Text(
-                            'Lanjut sebagai tamu',
-                            style: TextStyle(color: C.gray, fontWeight: FontWeight.w600),
-                          ),
-                        ),
+
                       ]),
                     ),
                   ]),

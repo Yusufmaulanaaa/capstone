@@ -145,6 +145,8 @@ final lawyersApiProvider =
     Provider<LawyersApi>((ref) => LawyersApi(ref.watch(apiClientProvider)));
 final chatApiProvider =
     Provider<ChatApi>((ref) => ChatApi(ref.watch(apiClientProvider)));
+final documentsApiProvider =
+    Provider<DocumentsApi>((ref) => DocumentsApi(ref.watch(apiClientProvider)));
 final legalQaProvider = Provider<LegalQaService>((ref) => LegalQaService());
 final bookingsApiProvider =
     Provider<BookingsApi>((ref) => BookingsApi(ref.watch(apiClientProvider)));

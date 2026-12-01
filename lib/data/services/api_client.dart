@@ -39,6 +39,25 @@ class ApiClient {
   Future<dynamic> delete(String path, {bool auth = true}) async =>
       _request(() async => _client.delete(ApiConfig.uri(path), headers: await _headers(auth: auth)).timeout(const Duration(seconds: 20)), path);
 
+  /// Upload multipart (mis. dokumen untuk PCD/OCR). `fileField` = nama field file.
+  Future<dynamic> postMultipart(
+    String path, {
+    required String fileField,
+    required String filePath,
+    required String fileName,
+    Map<String, String>? fields,
+    bool auth = true,
+    Duration timeout = const Duration(seconds: 90),
+  }) async {
+    final req = http.MultipartRequest('POST', ApiConfig.uri(path));
+    final token = auth ? await _session.readToken() : null;
+    if (token != null && token.isNotEmpty) req.headers['Authorization'] = 'Bearer $token';
+    req.headers['Accept'] = 'application/json';
+    req.files.add(await http.MultipartFile.fromPath(fileField, filePath, filename: fileName));
+    fields?.forEach((k, v) => req.fields[k] = v);
+    return _request(() async => _client.send(req).timeout(timeout).then(http.Response.fromStream), path);
+  }
+
   Future<dynamic> _request(Future<http.Response> Function() call, String path) async {
     try {
       return _handle(await call());

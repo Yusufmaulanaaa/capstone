@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../core/colors.dart';
 import '../../../core/providers.dart';
 import '../../../core/strings.dart';
@@ -134,7 +135,58 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         .toList();
   }
 
-  Future<void> _send(String text, {bool showText = true}) async {
+  /// Pilih dokumen (foto/scan) -> PCD + OCR di server -> tampilkan hasil & kirim.
+  Future<void> _pickDocument() async {
+    final user = ref.read(authProvider);
+    if (user == null) {
+      _snack('Masuk terlebih dahulu untuk mengunggah dokumen.', action: () => context.pushNamed('login'));
+      return;
+    }
+    final picker = ImagePicker();
+    final XFile? picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 100, maxWidth: 2000);
+    if (picked == null) return;
+    ref.read(typingProvider.notifier).state = true;
+    _snack('Memproses dokumen (PCD + OCR)...');
+    DocumentScanResult? scan;
+    try {
+      final res = await ref.read(documentsApiProvider).scan(
+            filePath: picked.path,
+            fileName: picked.name,
+            lang: 'ind',
+          );
+      scan = DocumentScanResult.fromJson(Map<String, dynamic>.from(res as Map));
+      final text = scan.text.trim();
+      ref.read(chatProvider.notifier).addMessage(
+            ChatMessage(
+              text: 'Dokumen "$scan.fileName" telah diproses. '
+                  'Kategori: ${scan.detectedCategory}. '
+                  '${text.isNotEmpty ? 'Teks terbaca sebagian: ${text.length} karakter.' : 'Tidak ada teks yang terbaca.'}',
+              isUser: true,
+              scan: scan,
+            ),
+          );
+      _toBottom();
+      if (text.isNotEmpty) {
+        await _send(
+          'Tolong analisis dokumen "$scan.fileName" (kategori: ${scan.detectedCategory}) berikut teks yang terbaca:\n$text',
+          showText: false,
+          document: {
+            'fileName': scan.fileName,
+            'text': text,
+            'category': scan.detectedCategory,
+            'qualityLabel': scan.qualityLabel,
+          },
+        );
+      }
+    } catch (e) {
+      final msg = e is ApiException ? e.message : 'Gagal memproses dokumen.';
+      _snack(msg);
+    } finally {
+      if (mounted) ref.read(typingProvider.notifier).state = false;
+    }
+  }
+
+  Future<void> _send(String text, {bool showText = true, Map<String, dynamic>? document}) async {
     final t = text.trim();
     if (t.isEmpty) return;
     final user = ref.read(authProvider);
@@ -152,6 +204,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       final res = await ref.read(chatApiProvider).send(
             conversationId: ref.read(chatProvider).conversationId,
             message: t,
+            document: document,
           );
       final conversationId = res['conversationId']?.toString();
       final msg = res['message'] is Map ? Map<String, dynamic>.from(res['message'] as Map) : <String, dynamic>{};
@@ -304,7 +357,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: Composer(controller: _ctrl, hint: AppStrings.whatsNext, onSend: _send),
+              child: Composer(controller: _ctrl, hint: AppStrings.whatsNext, onSend: _send, onAttach: _pickDocument),
             ),
           ],
         ),

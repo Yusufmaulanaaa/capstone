@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/colors.dart';
 
-/// Bottom navigation shell: Home, Chatbot, Konsultasi, Profile.
+/// Bottom navigation shell: Home, Chatbot, Riwayat Konsultasi, Profile.
 class AppShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   const AppShell({super.key, required this.navigationShell});
@@ -49,8 +49,8 @@ class AppShell extends StatelessWidget {
                 onTap: () => _onTap(1),
               ),
               _NavItem(
-                icon: Icons.gavel_rounded,
-                label: 'Konsultasi',
+                icon: Icons.history_rounded,
+                label: 'Riwayat',
                 active: i == 2,
                 onTap: () => _onTap(2),
               ),

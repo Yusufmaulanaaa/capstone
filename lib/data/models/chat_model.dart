@@ -1,4 +1,5 @@
-﻿import 'dart:typed_data';
+﻿import 'dart:convert';
+import 'dart:typed_data';
 import 'lawyer_model.dart';
 
 class DocumentScanResult {
@@ -13,12 +14,13 @@ class DocumentScanResult {
   final double contrast;
   final double sharpness;
   final double textCoverage;
-  final String qualityLabel;
+final String qualityLabel;
   final String detectedCategory;
   final List<String> pcdSteps;
   final String summary;
+  final String text;
 
-  const DocumentScanResult({
+const DocumentScanResult({
     required this.fileName,
     required this.originalBytes,
     required this.processedBytes,
@@ -34,7 +36,44 @@ class DocumentScanResult {
     required this.detectedCategory,
     required this.pcdSteps,
     required this.summary,
+    required this.text,
   });
+
+  /// Bangun dari respons `POST /api/documents/scan` (backend PCD/OCR).
+  factory DocumentScanResult.fromJson(Map<String, dynamic> j) {
+    Uint8List? decode(String? b64) {
+      if (b64 == null || b64.isEmpty) return null;
+      try {
+        return base64Decode(b64);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final preview = decode(j['previewBase64'] as String?);
+    final binary = decode(j['binaryBase64'] as String?);
+    final steps = (j['pcdSteps'] as List? ?? const [])
+        .map((e) => '$e')
+        .toList(growable: false);
+    return DocumentScanResult(
+      fileName: '${j['fileName'] ?? 'dokumen'}',
+      originalBytes: preview ?? binary ?? Uint8List(0),
+      processedBytes: binary ?? preview ?? Uint8List(0),
+      originalWidth: (j['originalWidth'] as num?)?.toInt() ?? 0,
+      originalHeight: (j['originalHeight'] as num?)?.toInt() ?? 0,
+      processedWidth: (j['width'] as num?)?.toInt() ?? 0,
+      processedHeight: (j['height'] as num?)?.toInt() ?? 0,
+      brightness: (j['brightness'] as num?)?.toDouble() ?? 0,
+      contrast: (j['contrast'] as num?)?.toDouble() ?? 0,
+      sharpness: (j['sharpness'] as num?)?.toDouble() ?? 0,
+      textCoverage: (j['textCoverage'] as num?)?.toDouble() ?? 0,
+      qualityLabel: '${j['qualityLabel'] ?? ''}',
+      detectedCategory: '${j['detectedCategory'] ?? 'Dokumen pendukung kasus'}',
+      pcdSteps: steps,
+      summary: '${j['summary'] ?? ''}',
+      text: '${j['text'] ?? ''}',
+    );
+  }
 }
 
 class ChatMessage {

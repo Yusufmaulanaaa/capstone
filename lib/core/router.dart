@@ -11,6 +11,7 @@ import '../features/document/screens/document_screen.dart';
 import '../features/saved/screens/saved_screen.dart';
 import '../features/notifications/screens/notifications_screen.dart';
 import '../features/consultation/screens/consultation_screen.dart';
+import '../features/consultation/screens/consultation_history_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/auth/screens/login_screen.dart';
@@ -96,10 +97,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
-                path: '/consultation',
-                name: 'consultation',
+                path: '/consultation-history',
+                name: 'consultationHistory',
                 pageBuilder: (c, s) => _buildPageWithDefaultTransition(
-                    context: c, state: s, child: const ConsultationScreen()))
+                    context: c, state: s, child: const ConsultationHistoryScreen()))
           ]),
           StatefulShellBranch(routes: [
             GoRoute(

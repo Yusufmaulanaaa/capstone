@@ -76,6 +76,7 @@ class DocumentScanService {
         'Sharpening/penajaman',
       ],
       summary: summary,
+      text: '',
     );
   }
 

@@ -61,8 +61,8 @@ class LawyersApi {
 class ChatApi {
   final ApiClient _api;
   ChatApi(this._api);
-  Future<Map<String, dynamic>> send({String? conversationId, required String message}) async =>
-      Map<String, dynamic>.from((await _api.post('/api/chat/messages', body: {'conversationId': conversationId, 'message': message})) as Map);
+  Future<Map<String, dynamic>> send({String? conversationId, required String message, Map<String, dynamic>? document}) async =>
+      Map<String, dynamic>.from((await _api.post('/api/chat/messages', body: {'conversationId': conversationId, 'message': message, if (document != null) 'document': document})) as Map);
   Future<Map<String, dynamic>> datasetStatus() async => Map<String, dynamic>.from((await _api.get('/api/chat/dataset')) as Map);
   Future<List<SavedChat>> conversations() async {
     final data = await _api.get('/api/chat/conversations');
@@ -70,6 +70,29 @@ class ChatApi {
   }
   Future<Map<String, dynamic>> detail(String id) async => Map<String, dynamic>.from((await _api.get('/api/chat/conversations/$id')) as Map);
   Future<void> remove(String id) => _api.delete('/api/chat/conversations/$id');
+}
+
+/// PCD + OCR dokumen (foto/scan) di server.
+class DocumentsApi {
+  final ApiClient _api;
+  DocumentsApi(this._api);
+
+  /// Upload dokumen -> hasil PCD (metrik, kategori) + teks OCR.
+  Future<DocumentScanResult> scan({
+    required String filePath,
+    required String fileName,
+    String lang = 'ind',
+    bool preprocess = true,
+  }) async {
+    final data = await _api.postMultipart(
+      '/api/documents/scan',
+      fileField: 'file',
+      filePath: filePath,
+      fileName: fileName,
+      fields: {'lang': lang, 'preprocess': preprocess ? 'true' : 'false'},
+    );
+    return DocumentScanResult.fromJson(Map<String, dynamic>.from(data as Map));
+  }
 }
 
 class BookingsApi {
