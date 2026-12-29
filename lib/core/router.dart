@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/home/screens/home_screen.dart';
 import '../features/chat/screens/chat_screen.dart';
 import '../features/lawyer/screens/lawyer_profile_screen.dart';
+import '../features/lawyer/screens/lawyer_dashboard_screen.dart';
+import '../features/admin/screens/admin_dashboard_screen.dart';
 import '../features/booking/screens/book_consultation_screen.dart';
 import '../features/booking/screens/booking_confirmed_screen.dart';
 import '../features/document/screens/document_screen.dart';
@@ -50,6 +52,18 @@ final routerProvider = Provider<GoRouter>((ref) {
   final settings = ref.watch(settingsProvider);
   return GoRouter(
     initialLocation: settings.firstLaunchSeen ? '/home' : '/',
+    redirect: (context, state) {
+      final loggingIn = ['/login', '/register', '/forgot-password', '/'].contains(state.matchedLocation);
+      final auth = ref.read(authProvider);
+      final isAuthenticated = auth != null;
+      if (!isAuthenticated && !loggingIn) return '/login';
+      if (isAuthenticated && loggingIn) {
+        return auth.role == 'lawyer' ? '/lawyer-dashboard'
+            : auth.role == 'admin' ? '/admin-dashboard'
+            : '/home';
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/',
@@ -76,6 +90,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
         branches: [
+          // 0: Home (client)
           StatefulShellBranch(routes: [
             GoRoute(
                 path: '/home',
@@ -83,6 +98,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 pageBuilder: (c, s) => _buildPageWithDefaultTransition(
                     context: c, state: s, child: const HomeScreen()))
           ]),
+          // 1: Chat (all roles)
           StatefulShellBranch(routes: [
             GoRoute(
                 path: '/chat',
@@ -95,6 +111,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                       child: ChatScreen(initial: extra?['initial'] as String?));
                 })
           ]),
+          // 2: Riwayat / consultation history (client + admin)
           StatefulShellBranch(routes: [
             GoRoute(
                 path: '/consultation-history',
@@ -102,12 +119,31 @@ final routerProvider = Provider<GoRouter>((ref) {
                 pageBuilder: (c, s) => _buildPageWithDefaultTransition(
                     context: c, state: s, child: const ConsultationHistoryScreen()))
           ]),
+          // 3: Profile (all roles)
           StatefulShellBranch(routes: [
             GoRoute(
                 path: '/profile',
                 name: 'profile',
                 pageBuilder: (c, s) => _buildPageWithDefaultTransition(
                     context: c, state: s, child: const ProfileScreen()))
+          ]),
+          // 4: Lawyer dashboard (lawyer only)
+          StatefulShellBranch(routes: [
+            GoRoute(
+                path: '/lawyer-dashboard',
+                name: 'lawyerDashboard',
+                pageBuilder: (c, s) => _buildPageWithDefaultTransition(
+                    context: c, state: s,
+                    child: const LawyerDashboardScreen()))
+          ]),
+          // 5: Admin dashboard (admin only)
+          StatefulShellBranch(routes: [
+            GoRoute(
+                path: '/admin-dashboard',
+                name: 'adminDashboard',
+                pageBuilder: (c, s) => _buildPageWithDefaultTransition(
+                    context: c, state: s,
+                    child: const AdminDashboardScreen()))
           ]),
         ],
       ),

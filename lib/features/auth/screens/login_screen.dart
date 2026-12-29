@@ -33,7 +33,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _loading = true);
     try {
       await ref.read(authProvider.notifier).login(email: _email.text, password: _password.text);
-      if (mounted) context.goNamed('home');
+      if (mounted) {
+        final role = ref.read(authProvider)?.role ?? 'client';
+        context.goNamed(role == 'lawyer' ? 'lawyerDashboard' : role == 'admin' ? 'adminDashboard' : 'home');
+      }
     } on ApiException catch (e) {
       _snack(e.message);
     } catch (e) {

@@ -1,22 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/colors.dart';
+import '../../core/providers.dart';
+import '../../data/models/user_model.dart';
 
-/// Bottom navigation shell: Home, Chatbot, Riwayat Konsultasi, Profile.
-class AppShell extends StatelessWidget {
+/// Bottom navigation shell — nav items bervariasi per role:
+/// - Client: Home, Chatbot, Riwayat, Profile
+/// - Lawyer: Dashboard, Chatbot, Profile
+/// - Admin: Dashboard, Riwayat, Profile
+class AppShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
   const AppShell({super.key, required this.navigationShell});
 
-  void _onTap(int index) {
-    navigationShell.goBranch(
-      index,
-      initialLocation: index == navigationShell.currentIndex,
-    );
+  static const _clientItems = [
+    _NavItemData(icon: Icons.home_rounded, label: 'Home', route: 'home', branch: 0),
+    _NavItemData(icon: Icons.auto_awesome_rounded, label: 'Chatbot', route: 'chat', branch: 1),
+    _NavItemData(icon: Icons.history_rounded, label: 'Riwayat', route: 'consultationHistory', branch: 2),
+    _NavItemData(icon: Icons.person_rounded, label: 'Profile', route: 'profile', branch: 3),
+  ];
+
+  static const _lawyerItems = [
+    _NavItemData(icon: Icons.workspace_premium_rounded, label: 'Dashboard', route: 'lawyerDashboard', branch: 4),
+    _NavItemData(icon: Icons.auto_awesome_rounded, label: 'Chatbot', route: 'chat', branch: 1),
+    _NavItemData(icon: Icons.person_rounded, label: 'Profile', route: 'profile', branch: 3),
+  ];
+
+  static const _adminItems = [
+    _NavItemData(icon: Icons.admin_panel_settings_rounded, label: 'Dashboard', route: 'adminDashboard', branch: 5),
+    _NavItemData(icon: Icons.history_rounded, label: 'Riwayat', route: 'consultationHistory', branch: 2),
+    _NavItemData(icon: Icons.person_rounded, label: 'Profile', route: 'profile', branch: 3),
+  ];
+
+  List<_NavItemData> _items(AppUser? user) {
+    switch (user?.role) {
+      case 'lawyer':
+        return _lawyerItems;
+      case 'admin':
+        return _adminItems;
+      default:
+        return _clientItems;
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final i = navigationShell.currentIndex;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider);
+    final items = _items(user);
+    final activeBranch = navigationShell.currentIndex;
+    final active = items.firstWhere((i) => i.branch == activeBranch,
+        orElse: () => items.first);
+
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: Container(
@@ -36,30 +70,17 @@ class AppShell extends StatelessWidget {
           minimum: const EdgeInsets.fromLTRB(8, 6, 8, 6),
           child: Row(
             children: [
-              _NavItem(
-                icon: Icons.home_rounded,
-                label: 'Home',
-                active: i == 0,
-                onTap: () => _onTap(0),
-              ),
-              _NavItem(
-                icon: Icons.auto_awesome_rounded,
-                label: 'Chatbot',
-                active: i == 1,
-                onTap: () => _onTap(1),
-              ),
-              _NavItem(
-                icon: Icons.history_rounded,
-                label: 'Riwayat',
-                active: i == 2,
-                onTap: () => _onTap(2),
-              ),
-              _NavItem(
-                icon: Icons.person_rounded,
-                label: 'Profile',
-                active: i == 3,
-                onTap: () => _onTap(3),
-              ),
+              for (final item in items)
+                _NavItem(
+                  icon: item.icon,
+                  label: item.label,
+                  active: item.branch == activeBranch,
+                  onTap: () {
+                    navigationShell.goBranch(item.branch,
+                        initialLocation: item.branch ==
+                            navigationShell.currentIndex);
+                  },
+                ),
             ],
           ),
         ),
@@ -68,7 +89,20 @@ class AppShell extends StatelessWidget {
   }
 }
 
-class _NavItem extends StatelessWidget {
+class _NavItemData {
+  final IconData icon;
+  final String label;
+  final String route;
+  final int branch;
+  const _NavItemData({
+    required this.icon,
+    required this.label,
+    required this.route,
+    required this.branch,
+  });
+}
+
+class _NavItem extends ConsumerWidget {
   final IconData icon;
   final String label;
   final bool active;
@@ -81,7 +115,7 @@ class _NavItem extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Expanded(
+  Widget build(BuildContext context, WidgetRef ref) => Expanded(
         child: Semantics(
           selected: active,
           button: true,

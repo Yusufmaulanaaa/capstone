@@ -31,7 +31,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     setState(() => _loading = true);
     try {
       await ref.read(authProvider.notifier).register(name: _name.text, email: _email.text, password: _password.text, role: _role);
-      if (mounted) context.goNamed('home');
+      if (mounted) {
+        context.goNamed(_role == 'lawyer' ? 'lawyerDashboard' : _role == 'admin' ? 'adminDashboard' : 'home');
+      }
     } on ApiException catch (e) {
       _snack(e.message);
     } catch (e) {

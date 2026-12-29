@@ -2,22 +2,22 @@
 
 class ApiConfig {
   static const String _envBase = String.fromEnvironment('API_BASE_URL');
-  // Default host for Android emulator. For a real device / Play Store release,
-  // build with --dart-define=API_HOST=<your-backend-host> (must be HTTPS in prod).
   static const String _envHost = String.fromEnvironment('API_HOST', defaultValue: '10.0.2.2');
+  static const String _envScheme = String.fromEnvironment('API_SCHEME', defaultValue: 'http');
 
   static String get baseUrl {
     if (_envBase.isNotEmpty) return _envBase;
-    if (kIsWeb) return 'http://localhost:3000';
+    final scheme = _envScheme.isNotEmpty ? _envScheme : 'http';
+    if (kIsWeb) return '${scheme}://localhost:3000';
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        return 'http://$_envHost:3000';
+        return '${scheme}://$_envHost:3000';
       case TargetPlatform.iOS:
       case TargetPlatform.macOS:
       case TargetPlatform.windows:
       case TargetPlatform.linux:
       case TargetPlatform.fuchsia:
-        return 'http://localhost:3000';
+        return '${scheme}://localhost:3000';
     }
   }
 
