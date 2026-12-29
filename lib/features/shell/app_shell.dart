@@ -22,7 +22,7 @@ class AppShell extends ConsumerWidget {
 
   static const _lawyerItems = [
     _NavItemData(icon: Icons.workspace_premium_rounded, label: 'Dashboard', route: 'lawyerDashboard', branch: 4),
-    _NavItemData(icon: Icons.auto_awesome_rounded, label: 'Chatbot', route: 'chat', branch: 1),
+    _NavItemData(icon: Icons.history_rounded, label: 'Riwayat', route: 'consultationHistory', branch: 2),
     _NavItemData(icon: Icons.person_rounded, label: 'Profile', route: 'profile', branch: 3),
   ];
 

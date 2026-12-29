@@ -17,15 +17,16 @@ class LawyerDashboardScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: Column(children: [
+          // Header
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
             child: Row(children: [
               Avatar(name: user?.name ?? 'Pengacara', url: user?.photoUrl ?? '', size: 44),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(user?.name ?? 'HukumIn', maxLines: 1, overflow: TextOverflow.ellipsis,
+                Text(user?.name ?? 'Pengacara', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: C.ink)),
-                Text('Pengacara terverifikasi', maxLines: 1, overflow: TextOverflow.ellipsis,
+                Text('Pengacara terverifikasi · Siapa saja boleh berkonsultasi', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, color: C.gray)),
               ])),
               CircleBtn(icon: Icons.logout_rounded, onTap: () => ref.read(authProvider.notifier).logout(),
@@ -38,12 +39,38 @@ class LawyerDashboardScreen extends ConsumerWidget {
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                // Stat cards (4 cards)
                 Row(children: [
                   Expanded(child: _StatCard(title: 'Konsultasi hari ini', value: '0', icon: Icons.calendar_today_rounded, color: C.ink)),
                   const SizedBox(width: 12),
                   Expanded(child: _StatCard(title: 'Total pendapatan', value: 'Rp0rb', icon: Icons.attach_money_rounded, color: C.gold)),
                 ]),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(child: _StatCard(title: 'Rating klien', value: '5.0', icon: Icons.star_rounded, color: C.gold)),
+                  const SizedBox(width: 12),
+                  Expanded(child: _StatCard(title: 'Total kasus', value: '0', icon: Icons.assignment_rounded, color: C.ink)),
+                ]),
+
+                const SizedBox(height: 20),
+
+                // Quick actions
+                const Text('Tindakan cepat', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink)),
+                const SizedBox(height: 12),
+                SizedBox(height: 110, child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  children: [
+                    _ActionChip(label: 'Ubah Profil', icon: Icons.edit, onTap: () => context.goNamed('profile')),
+                    _ActionChip(label: 'Lihat Riwayat', icon: Icons.history_rounded, onTap: () => context.goNamed('consultationHistory')),
+                    _ActionChip(label: 'Atur Jadwal', icon: Icons.schedule_rounded, onTap: () {}),
+                    _ActionChip(label: 'Laporan Keuangan', icon: Icons.receipt_long_rounded, onTap: () {}),
+                  ],
+                )),
+
+                const SizedBox(height: 24),
+
+                // Konsultasi masuk section
                 Row(children: [
                   const Expanded(child: Text('Konsultasi masuk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink))),
                   GestureDetector(onTap: () => ref.invalidate(myBookingsProvider),
@@ -66,7 +93,13 @@ class LawyerDashboardScreen extends ConsumerWidget {
                     final mine = bookings.where((b) => b.status == 'upcoming' || b.status == 'confirmed').toList();
                     if (mine.isEmpty) {
                       return const Padding(padding: EdgeInsets.symmetric(vertical: 24),
-                          child: Text('Belum ada konsultasi masuk.', style: TextStyle(color: C.gray)));
+                        child: Column(children: [
+                          Icon(Icons.event_busy_outlined, size: 56, color: C.line),
+                          SizedBox(height: 12),
+                          Text('Belum ada konsultasi masuk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink)),
+                          SizedBox(height: 6),
+                          Text('Klien akan melihat profil Anda dan mengajukan konsultasi di sini.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: C.gray, height: 1.4)),
+                        ]));
                     }
                     return Column(children: [
                       for (final b in mine) ...[
@@ -133,5 +166,24 @@ class _BookingRow extends StatelessWidget {
         ]),
       ])),
     ]),
+  );
+}
+
+class _ActionChip extends StatelessWidget {
+  final String label; final IconData icon; final VoidCallback? onTap;
+  const _ActionChip({required this.label, required this.icon, this.onTap});
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 150,
+    margin: const EdgeInsets.only(right: 12),
+    child: OutlinedButton.icon(
+      onPressed: onTap, icon: Icon(icon, size: 16, color: C.ink),
+      label: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: C.ink)),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: C.ink, side: const BorderSide(color: C.line),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+      ),
+    ),
   );
 }
