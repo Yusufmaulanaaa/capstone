@@ -2,6 +2,8 @@
 
 class ApiConfig {
   static const String _envBase = String.fromEnvironment('API_BASE_URL');
+  // Default host for Android emulator. For a real device / Play Store release,
+  // build with --dart-define=API_HOST=<your-backend-host> (must be HTTPS in prod).
   static const String _envHost = String.fromEnvironment('API_HOST', defaultValue: '10.0.2.2');
 
   static String get baseUrl {
