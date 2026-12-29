@@ -36,7 +36,7 @@ class HomeScreen extends ConsumerWidget {
                 ]),
                 const SizedBox(height: 18),
                 // Quick actions
-                SizedBox(height: 100, child: ListView(
+                SizedBox(height: 120, child: ListView(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   children: [

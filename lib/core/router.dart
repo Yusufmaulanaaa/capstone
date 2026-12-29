@@ -22,6 +22,8 @@ import '../features/shell/app_shell.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
 import '../features/auth/screens/forgot_password_screen.dart';
+import '../features/settings/screens/settings_screen.dart';
+import '../features/help/screens/help_screen.dart';
 import 'providers.dart';
 import '../data/models/lawyer_model.dart';
 import '../data/models/booking_model.dart';
@@ -52,9 +54,17 @@ CustomTransitionPage<T> _buildPageWithDefaultTransition<T>({
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final settings = ref.watch(settingsProvider);
+  final settings = ref.read(settingsProvider);
+  final initialAuth = ref.read(authProvider);
+  final initialLocation = initialAuth != null
+      ? (initialAuth.role == 'lawyer'
+          ? '/lawyer-dashboard'
+          : initialAuth.role == 'admin'
+              ? '/admin-dashboard'
+              : '/home')
+      : (settings.firstLaunchSeen ? '/home' : '/');
   return GoRouter(
-    initialLocation: settings.firstLaunchSeen ? '/home' : '/',
+    initialLocation: initialLocation,
     redirect: (context, state) {
       final loggingIn = ['/login', '/register', '/forgot-password', '/'].contains(state.matchedLocation);
       final auth = ref.read(authProvider);
@@ -175,7 +185,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 context: c,
                 state: s,
                 child: LawyerProfileEditScreen(
-                    lawyer: extra?['lawyer'] as LawyerModel));
+                    lawyer: extra?['lawyer'] as LawyerModel?));
           }),
       GoRoute(
           path: '/admin-user-management',
@@ -230,6 +240,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           name: 'notifications',
           pageBuilder: (c, s) => _buildPageWithDefaultTransition(
               context: c, state: s, child: const NotificationsScreen())),
+      GoRoute(
+          path: '/settings',
+          name: 'settings',
+          pageBuilder: (c, s) => _buildPageWithDefaultTransition(
+              context: c, state: s, child: const SettingsScreen())),
+      GoRoute(
+          path: '/help',
+          name: 'help',
+          pageBuilder: (c, s) => _buildPageWithDefaultTransition(
+              context: c, state: s, child: const HelpScreen())),
     ],
   );
 });

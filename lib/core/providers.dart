@@ -158,6 +158,20 @@ final lawyersProvider = FutureProvider.autoDispose<List<LawyerModel>>(
 final lawyerDetailProvider = FutureProvider.autoDispose
     .family<LawyerModel, String>(
         (ref, id) => ref.watch(lawyersApiProvider).detail(id));
+final myLawyerProfileProvider =
+    FutureProvider.autoDispose<LawyerModel>((ref) async {
+  final user = ref.watch(authProvider);
+  if (user == null || user.role != 'lawyer') {
+    throw StateError('Hanya akun pengacara yang memiliki profil pengacara.');
+  }
+  return ref.watch(lawyersApiProvider).me();
+});
+final adminUsersProvider =
+    FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final user = ref.watch(authProvider);
+  if (user == null || user.role != 'admin') return const [];
+  return ref.watch(authRepositoryProvider).listUsers();
+});
 final myBookingsProvider =
     FutureProvider.autoDispose<List<BookingModel>>((ref) async {
   final user = ref.watch(authProvider);

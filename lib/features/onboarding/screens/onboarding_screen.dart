@@ -35,11 +35,8 @@ class OnboardingScreen extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          child: Image.asset(
-                            'assets/images/lady_justice.png',
-                            fit: BoxFit.contain,
-                            errorBuilder: (c, e, s) =>
-                                CustomPaint(painter: ScalesPainter()),
+                          child: CustomPaint(
+                            painter: ScalesPainter(),
                           ),
                         ),
                       ),

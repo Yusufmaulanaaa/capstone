@@ -4,14 +4,75 @@ import 'package:go_router/go_router.dart';
 import '../../../core/colors.dart';
 import '../../../core/providers.dart';
 import '../../../data/models/user_model.dart';
+import '../../../data/services/api_client.dart';
 import '../../../shared/widgets/widgets.dart';
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  final _nameCtrl = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final user = ref.read(authProvider);
+    _nameCtrl.text = user?.name ?? '';
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveName() async {
+    final name = _nameCtrl.text.trim();
+    if (name.length < 2) {
+      _showSnack('Nama minimal 2 karakter', error: true);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => _saving = true);
+    try {
+      await ref.read(authProvider.notifier).updateProfile(name: name);
+      _nameCtrl.text = ref.read(authProvider)?.name ?? name;
+      _showSnack('Profil berhasil disimpan', error: false);
+    } on ApiException catch (e) {
+      _showSnack(e.message, error: true);
+    } catch (e) {
+      _showSnack('Gagal menyimpan profil: $e', error: true);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _showSnack(String message, {required bool error}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? C.red : C.ink,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(authProvider);
+    ref.listen<AppUser?>(authProvider, (prev, next) {
+      if (next == null) {
+        _nameCtrl.clear();
+      } else if (!_saving && _nameCtrl.text.trim() != next.name) {
+        _nameCtrl.text = next.name;
+      }
+    });
 
     return Scaffold(
       body: SafeArea(
@@ -30,7 +91,7 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                   CircleBtn(
                     icon: Icons.settings_outlined,
-                    onTap: () {},
+                    onTap: () => context.pushNamed('settings'),
                     semanticsLabel: 'Settings',
                   ),
                 ],
@@ -46,34 +107,56 @@ class ProfileScreen extends ConsumerWidget {
                 _ProfileHeader(user: user),
                 const SizedBox(height: 18),
                 _RoleBadge(role: user.role),
-                const SizedBox(height: 16),
-                _EditField(
-                  label: 'Nama lengkap',
-                  hint: 'Nama Anda',
-                  initialValue: user.name,
-                  onSaved: (v) => ref.read(authProvider.notifier).updateProfile(name: v.trim()),
+                const SizedBox(height: 18),
+                _FieldLabel('Nama lengkap'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _nameCtrl,
+                  enabled: !_saving,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _saving ? null : _saveName(),
+                  style: const TextStyle(fontSize: 14.5, color: C.ink),
+                  decoration: _inputDecoration('Nama Anda'),
                 ),
                 const SizedBox(height: 14),
-                _EditField(
-                  label: 'Email',
-                  hint: 'nama@email.com',
+                _FieldLabel('Email'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  key: ValueKey(user.email),
                   initialValue: user.email,
                   enabled: false,
-                  onSaved: (_) {},
+                  style: const TextStyle(fontSize: 14.5, color: C.gray),
+                  decoration: _inputDecoration('nama@email.com', readOnlyFill: true),
                 ),
                 const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: BlackButton(
+                    label: 'Simpan Perubahan',
+                    loading: _saving,
+                    onTap: _saveName,
+                  ),
+                ),
+                const SizedBox(height: 20),
                 if (user.role == 'lawyer') ...[
-                  const Text('Profil Pengacara', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink)),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Profil Pengacara', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink)),
+                  ),
                   const SizedBox(height: 12),
                   _Tile(
                     icon: Icons.edit_rounded,
                     label: 'Edit profil pengacara',
                     onTap: () => context.pushNamed('lawyerProfileEdit'),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 6),
                 ],
                 if (user.role == 'admin') ...[
-                  const Text('Admin Sistem', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink)),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Admin Sistem', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink)),
+                  ),
                   const SizedBox(height: 12),
                   _Tile(
                     icon: Icons.people_rounded,
@@ -86,8 +169,13 @@ class ProfileScreen extends ConsumerWidget {
                     label: 'Verifikasi Pengacara',
                     onTap: () => context.pushNamed('adminLawyerVerification'),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 6),
                 ],
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Menu', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink)),
+                ),
+                const SizedBox(height: 12),
                 _Tile(
                   icon: Icons.bookmark_outline_rounded,
                   label: 'Tersimpan',
@@ -101,25 +189,25 @@ class ProfileScreen extends ConsumerWidget {
                 _Tile(
                   icon: Icons.description_outlined,
                   label: 'Dokumen saya',
-                  onTap: () {},
+                  onTap: () => context.pushNamed('document', extra: {'topicTitle': 'Dokumen Saya'}),
                 ),
                 _Tile(
                   icon: Icons.privacy_tip_outlined,
                   label: 'Privasi & keamanan',
-                  onTap: () {},
+                  onTap: () => context.pushNamed('settings'),
                 ),
                 _Tile(
                   icon: Icons.help_outline_rounded,
                   label: 'Bantuan',
-                  onTap: () {},
+                  onTap: () => context.pushNamed('help'),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
                 _Tile(
                   icon: Icons.logout_rounded,
                   label: 'Keluar',
-                  onTap: () {
-                    ref.read(authProvider.notifier).logout();
-                    context.goNamed('login');
+                  onTap: () async {
+                    await ref.read(authProvider.notifier).logout();
+                    if (context.mounted) context.goNamed('login');
                   },
                   isDestructive: true,
                 ),
@@ -130,6 +218,29 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
   }
+
+  InputDecoration _inputDecoration(String hint, {bool readOnlyFill = false}) => InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: C.gray, fontSize: 14),
+        filled: true,
+        fillColor: readOnlyFill ? C.line.withAlpha(60) : C.card,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)),
+        disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.ink, width: 1.2)),
+      );
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String label;
+  const _FieldLabel(this.label);
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: C.ink)),
+      );
 }
 
 class _ProfileHeader extends StatelessWidget {
@@ -209,49 +320,6 @@ class _RoleBadge extends StatelessWidget {
         label,
         style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: C.ink),
       ),
-    );
-  }
-}
-
-class _EditField extends StatelessWidget {
-  final String label;
-  final String hint;
-  final String initialValue;
-  final bool enabled;
-  final ValueChanged<String> onSaved;
-  const _EditField({
-    required this.label,
-    required this.hint,
-    required this.initialValue,
-    this.enabled = true,
-    required this.onSaved,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = TextEditingController(text: initialValue);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: C.ink)),
-        const SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          enabled: enabled,
-          style: const TextStyle(fontSize: 14.5, color: C.ink),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(color: C.gray, fontSize: 14),
-            filled: true,
-            fillColor: enabled ? C.card : C.line.withAlpha(60),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.ink, width: 1.2)),
-          ),
-          onFieldSubmitted: (_) => onSaved(controller.text),
-        ),
-      ],
     );
   }
 }

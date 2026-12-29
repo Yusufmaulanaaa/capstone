@@ -50,6 +50,7 @@ class _AdminUserManagementScreenState extends ConsumerState<AdminUserManagementS
     if (newRole == null || newRole == currentRole) return;
     try {
       await ref.read(authRepositoryProvider).updateUser(id, role: newRole);
+      ref.invalidate(adminUsersProvider);
       await _load();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Role berhasil diperbarui'), backgroundColor: C.green),
@@ -76,6 +77,7 @@ class _AdminUserManagementScreenState extends ConsumerState<AdminUserManagementS
     if (confirm != true) return;
     try {
       await ref.read(authRepositoryProvider).deleteUser(id);
+      ref.invalidate(adminUsersProvider);
       await _load();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Pengguna berhasil dihapus'), backgroundColor: C.green),
@@ -119,7 +121,7 @@ class _AdminUserManagementScreenState extends ConsumerState<AdminUserManagementS
                           child: ListTile(
                             leading: CircleAvatar(
                               backgroundColor: C.card,
-                              child: Text(u['name']?.toString().substring(0, 1).toUpperCase() ?? '?', style: const TextStyle(fontWeight: FontWeight.w700, color: C.ink)),
+                              child: Text((u['name']?.toString().trim().isNotEmpty ?? false) ? u['name'].toString().trim()[0].toUpperCase() : '?', style: const TextStyle(fontWeight: FontWeight.w700, color: C.ink)),
                             ),
                             title: Text(u['name'] ?? '-', style: const TextStyle(fontWeight: FontWeight.w700, color: C.ink)),
                             subtitle: Column(

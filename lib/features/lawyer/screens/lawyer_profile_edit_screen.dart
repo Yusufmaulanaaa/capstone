@@ -7,31 +7,62 @@ import '../../../data/models/lawyer_model.dart';
 import '../../../shared/widgets/widgets.dart';
 
 class LawyerProfileEditScreen extends ConsumerStatefulWidget {
-  final LawyerModel lawyer;
-  const LawyerProfileEditScreen({super.key, required this.lawyer});
+  final LawyerModel? lawyer;
+  const LawyerProfileEditScreen({super.key, this.lawyer});
 
   @override
   ConsumerState<LawyerProfileEditScreen> createState() => _LawyerProfileEditScreenState();
 }
 
 class _LawyerProfileEditScreenState extends ConsumerState<LawyerProfileEditScreen> {
-  late TextEditingController _nameCtrl;
-  late TextEditingController _specialtyCtrl;
-  late TextEditingController _cityCtrl;
-  late TextEditingController _priceCtrl;
-  late TextEditingController _aboutCtrl;
-  late TextEditingController _photoCtrl;
+  final _nameCtrl = TextEditingController();
+  final _specialtyCtrl = TextEditingController();
+  final _cityCtrl = TextEditingController();
+  final _priceCtrl = TextEditingController();
+  final _aboutCtrl = TextEditingController();
+  final _photoCtrl = TextEditingController();
   bool _loading = false;
+  bool _loadingProfile = true;
+  String? _loadError;
 
   @override
   void initState() {
     super.initState();
-    _nameCtrl = TextEditingController(text: widget.lawyer.name);
-    _specialtyCtrl = TextEditingController(text: widget.lawyer.role);
-    _cityCtrl = TextEditingController(text: widget.lawyer.city);
-    _priceCtrl = TextEditingController(text: widget.lawyer.priceNum.toString());
-    _aboutCtrl = TextEditingController(text: widget.lawyer.about);
-    _photoCtrl = TextEditingController(text: widget.lawyer.photo);
+    final initial = widget.lawyer;
+    if (initial != null) {
+      _fill(initial);
+      _loadingProfile = false;
+    } else {
+      _load();
+    }
+  }
+
+  void _fill(LawyerModel lawyer) {
+    _nameCtrl.text = lawyer.name;
+    _specialtyCtrl.text = lawyer.specialty.isNotEmpty ? lawyer.specialty : lawyer.role;
+    _cityCtrl.text = lawyer.city == '-' ? '' : lawyer.city;
+    _priceCtrl.text = (lawyer.pricePerHour > 0 ? lawyer.pricePerHour : lawyer.priceNum * 1000).toString();
+    _aboutCtrl.text = lawyer.about;
+    _photoCtrl.text = lawyer.photo;
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loadingProfile = true;
+      _loadError = null;
+    });
+    try {
+      final lawyer = await ref.read(lawyersApiProvider).me();
+      if (!mounted) return;
+      _fill(lawyer);
+      setState(() => _loadingProfile = false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loadingProfile = false;
+        _loadError = '$e';
+      });
+    }
   }
 
   @override
@@ -46,16 +77,28 @@ class _LawyerProfileEditScreenState extends ConsumerState<LawyerProfileEditScree
   }
 
   Future<void> _save() async {
+    final name = _nameCtrl.text.trim();
+    if (name.length < 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nama minimal 2 karakter'), backgroundColor: C.red),
+      );
+      return;
+    }
     setState(() => _loading = true);
     try {
       await ref.read(lawyersApiProvider).updateProfile(
-        name: _nameCtrl.text.trim(),
-        specialty: _specialtyCtrl.text.trim(),
-        city: _cityCtrl.text.trim(),
-        pricePerHour: int.tryParse(_priceCtrl.text.trim()),
-        about: _aboutCtrl.text.trim(),
-        photoUrl: _photoCtrl.text.trim(),
-      );
+            name: name,
+            specialty: _specialtyCtrl.text.trim(),
+            city: _cityCtrl.text.trim(),
+            pricePerHour: int.tryParse(_priceCtrl.text.trim()),
+            about: _aboutCtrl.text.trim(),
+            photoUrl: _photoCtrl.text.trim(),
+          );
+      if (name != (ref.read(authProvider)?.name ?? '')) {
+        await ref.read(authProvider.notifier).updateProfile(name: name);
+      }
+      ref.invalidate(lawyersProvider);
+      ref.invalidate(myLawyerProfileProvider);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Profil berhasil diperbarui'), backgroundColor: C.green),
@@ -87,30 +130,48 @@ class _LawyerProfileEditScreenState extends ConsumerState<LawyerProfileEditScree
         ),
         const SizedBox(height: 16),
         Expanded(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _Field(controller: _nameCtrl, label: 'Nama lengkap', hint: 'Nama Anda'),
-              const SizedBox(height: 14),
-              _Field(controller: _specialtyCtrl, label: 'Spesialisasi', hint: 'Contoh: Hukum Pidana'),
-              const SizedBox(height: 14),
-              _Field(controller: _cityCtrl, label: 'Kota', hint: 'Contoh: Jakarta'),
-              const SizedBox(height: 14),
-              _Field(controller: _priceCtrl, label: 'Tarif per jam (Rp)', hint: 'Contoh: 500000', keyboardType: TextInputType.number),
-              const SizedBox(height: 14),
-              _Field(controller: _photoCtrl, label: 'Foto profil (URL)', hint: 'Link gambar profil'),
-              const SizedBox(height: 14),
-              _Field(controller: _aboutCtrl, label: 'Tentang Anda', hint: 'Ceritakan pengalaman dan keahlian Anda', maxLines: 4),
-              const SizedBox(height: 24),
-              SizedBox(width: double.infinity, height: 54, child: BlackButton(
-                label: 'Simpan Perubahan',
-                loading: _loading,
-                onTap: _save,
-              )),
-              const SizedBox(height: 16),
-            ]),
-          ),
+          child: _loadingProfile
+              ? const Center(child: CircularProgressIndicator(color: C.ink))
+              : _loadError != null
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.cloud_off_outlined, size: 48, color: C.line),
+                            const SizedBox(height: 12),
+                            Text(_loadError!, textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.gray)),
+                            const SizedBox(height: 16),
+                            SizedBox(width: 180, child: BlackButton(label: 'Coba lagi', onTap: _load)),
+                          ],
+                        ),
+                      ),
+                    )
+                  : SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        _Field(controller: _nameCtrl, label: 'Nama lengkap', hint: 'Nama Anda'),
+                        const SizedBox(height: 14),
+                        _Field(controller: _specialtyCtrl, label: 'Spesialisasi', hint: 'Contoh: Hukum Pidana'),
+                        const SizedBox(height: 14),
+                        _Field(controller: _cityCtrl, label: 'Kota', hint: 'Contoh: Jakarta'),
+                        const SizedBox(height: 14),
+                        _Field(controller: _priceCtrl, label: 'Tarif per jam (Rp)', hint: 'Contoh: 500000', keyboardType: TextInputType.number),
+                        const SizedBox(height: 14),
+                        _Field(controller: _photoCtrl, label: 'Foto profil (URL)', hint: 'Link gambar profil'),
+                        const SizedBox(height: 14),
+                        _Field(controller: _aboutCtrl, label: 'Tentang Anda', hint: 'Ceritakan pengalaman dan keahlian Anda', maxLines: 4),
+                        const SizedBox(height: 24),
+                        SizedBox(width: double.infinity, height: 54, child: BlackButton(
+                          label: 'Simpan Perubahan',
+                          loading: _loading,
+                          onTap: _save,
+                        )),
+                        const SizedBox(height: 16),
+                      ]),
+                    ),
         ),
       ]),
     ),

@@ -13,6 +13,9 @@ class AdminDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider);
     final bookingsAsync = ref.watch(myBookingsProvider);
+    final usersAsync = ref.watch(adminUsersProvider);
+    final usersCount = usersAsync.valueOrNull?.length;
+    final totalBookings = bookingsAsync.valueOrNull?.length;
 
     return Scaffold(
       body: SafeArea(
@@ -31,8 +34,10 @@ class AdminDashboardScreen extends ConsumerWidget {
                 Text('Administrator sistem', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, color: C.gray)),
               ])),
-              CircleBtn(icon: Icons.logout_rounded, onTap: () => ref.read(authProvider.notifier).logout(),
-                  semanticsLabel: 'Keluar'),
+              CircleBtn(icon: Icons.logout_rounded, onTap: () async {
+                await ref.read(authProvider.notifier).logout();
+                if (context.mounted) context.goNamed('login');
+              }, semanticsLabel: 'Keluar'),
             ]),
           ),
           const SizedBox(height: 18),
@@ -42,14 +47,17 @@ class AdminDashboardScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(child: _StatCard(title: 'Pengguna terdaftar', value: '-', icon: Icons.people_rounded, color: C.ink)),
+                  Expanded(child: _StatCard(title: 'Pengguna terdaftar', value: usersCount == null ? '...' : '$usersCount', icon: Icons.people_rounded, color: C.ink)),
                   const SizedBox(width: 12),
-                  Expanded(child: _StatCard(title: 'Konsultasi total', value: '0', icon: Icons.chat_bubble_rounded, color: C.gold)),
+                  Expanded(child: _StatCard(title: 'Konsultasi total', value: totalBookings == null ? '...' : '$totalBookings', icon: Icons.chat_bubble_rounded, color: C.gold)),
                 ]),
                 const SizedBox(height: 16),
                 Row(children: [
                   const Expanded(child: Text('Konsultasi terbaru', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink))),
-                  GestureDetector(onTap: () => ref.invalidate(myBookingsProvider),
+                  GestureDetector(onTap: () {
+                    ref.invalidate(myBookingsProvider);
+                    ref.invalidate(adminUsersProvider);
+                  },
                       child: const Text('Muat ulang', style: TextStyle(color: C.ink, fontSize: 13, fontWeight: FontWeight.w600))),
                 ]),
                 const SizedBox(height: 12),
@@ -91,9 +99,8 @@ class AdminDashboardScreen extends ConsumerWidget {
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   children: [
-                    _ActionChip(label: 'Kelola Pengguna', icon: Icons.person_add_rounded, onTap: () {}),
-                    _ActionChip(label: 'Verifikasi Pengacara', icon: Icons.verified_rounded, onTap: () {}),
-                    _ActionChip(label: 'Laporan Keuangan', icon: Icons.receipt_long_rounded, onTap: () {}),
+                    _ActionChip(label: 'Kelola Pengguna', icon: Icons.person_add_rounded, onTap: () => context.pushNamed('adminUserManagement')),
+                    _ActionChip(label: 'Verifikasi Pengacara', icon: Icons.verified_rounded, onTap: () => context.pushNamed('adminLawyerVerification')),
                   ],
                 )),
               ]),

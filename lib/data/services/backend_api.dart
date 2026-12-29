@@ -78,6 +78,9 @@ class LawyersApi {
 
   Future<LawyerModel> detail(String id) async => LawyerModel.fromJson(Map<String, dynamic>.from((await _api.get('/api/lawyers/$id', auth: false)) as Map));
 
+  /// Profil pengacara milik akun yang sedang login.
+  Future<LawyerModel> me() async => LawyerModel.fromJson(Map<String, dynamic>.from((await _api.get('/api/lawyers/me')) as Map));
+
   Future<ReviewModel> addReview(String id, {required int rating, String? comment}) async => ReviewModel.fromJson(Map<String, dynamic>.from((await _api.post('/api/lawyers/$id/reviews', body: {'rating': rating, 'comment': comment})) as Map));
 
   /// Admin: verifikasi/non-verifikasi pengacara.

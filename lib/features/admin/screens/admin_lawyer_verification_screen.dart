@@ -39,6 +39,7 @@ class _AdminLawyerVerificationScreenState extends ConsumerState<AdminLawyerVerif
   Future<void> _toggleVerify(String id, bool current) async {
     try {
       await ref.read(lawyersApiProvider).verifyLawyer(id, verified: !current);
+      ref.invalidate(lawyersProvider);
       await _load();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Verifikasi berhasil diperbarui'), backgroundColor: C.green),
@@ -81,7 +82,7 @@ class _AdminLawyerVerificationScreenState extends ConsumerState<AdminLawyerVerif
                           child: ListTile(
                             leading: CircleAvatar(
                               backgroundColor: C.card,
-                              child: Text(l['name']?.toString().substring(0, 1).toUpperCase() ?? '?', style: const TextStyle(fontWeight: FontWeight.w700, color: C.ink)),
+                              child: Text((l['name']?.toString().trim().isNotEmpty ?? false) ? l['name'].toString().trim()[0].toUpperCase() : '?', style: const TextStyle(fontWeight: FontWeight.w700, color: C.ink)),
                             ),
                             title: Text(l['name'] ?? '-', style: const TextStyle(fontWeight: FontWeight.w700, color: C.ink)),
                             subtitle: Column(

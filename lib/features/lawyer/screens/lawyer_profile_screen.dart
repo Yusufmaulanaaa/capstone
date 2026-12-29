@@ -15,6 +15,8 @@ class LawyerProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final savedNotifier = ref.watch(savedLawyersProvider.notifier);
     final isSaved = savedNotifier.isSaved(lawyer.id);
+    final user = ref.watch(authProvider);
+    final canEdit = user?.role == 'lawyer' && lawyer.userId == user?.id;
 
     return Scaffold(
       body: SafeArea(
@@ -39,18 +41,20 @@ class LawyerProfileScreen extends ConsumerWidget {
                           onTap: () => savedNotifier.toggle(lawyer),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Semantics(
-                        label: 'Edit profil',
-                        button: true,
-                        child: CircleBtn(
-                          icon: Icons.edit_rounded,
-                          onTap: () => context.pushNamed(
-                            'lawyerProfileEdit',
-                            extra: {'lawyer': lawyer},
+                      if (canEdit) ...[
+                        const SizedBox(width: 8),
+                        Semantics(
+                          label: 'Edit profil',
+                          button: true,
+                          child: CircleBtn(
+                            icon: Icons.edit_rounded,
+                            onTap: () => context.pushNamed(
+                              'lawyerProfileEdit',
+                              extra: {'lawyer': lawyer},
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

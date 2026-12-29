@@ -48,8 +48,6 @@ class AppShell extends ConsumerWidget {
     final user = ref.watch(authProvider);
     final items = _items(user);
     final activeBranch = navigationShell.currentIndex;
-    final active = items.firstWhere((i) => i.branch == activeBranch,
-        orElse: () => items.first);
 
     return Scaffold(
       body: navigationShell,

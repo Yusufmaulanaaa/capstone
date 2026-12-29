@@ -13,6 +13,19 @@ class LawyerDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider);
     final bookingsAsync = ref.watch(myBookingsProvider);
+    final profile = ref.watch(myLawyerProfileProvider).valueOrNull;
+    final bookings = bookingsAsync.valueOrNull ?? const <BookingModel>[];
+    final today = DateTime.now();
+    final todayCount = bookings
+        .where((b) =>
+            (b.status == 'upcoming' || b.status == 'confirmed') &&
+            b.date.year == today.year &&
+            b.date.month == today.month &&
+            b.date.day == today.day)
+        .length;
+    final income = bookings
+        .where((b) => b.status != 'cancelled')
+        .fold<int>(0, (sum, b) => sum + b.priceNum);
 
     return Scaffold(
       body: SafeArea(
@@ -29,8 +42,10 @@ class LawyerDashboardScreen extends ConsumerWidget {
                 Text('Pengacara terverifikasi · Siapa saja boleh berkonsultasi', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, color: C.gray)),
               ])),
-              CircleBtn(icon: Icons.logout_rounded, onTap: () => ref.read(authProvider.notifier).logout(),
-                  semanticsLabel: 'Keluar'),
+              CircleBtn(icon: Icons.logout_rounded, onTap: () async {
+                await ref.read(authProvider.notifier).logout();
+                if (context.mounted) context.goNamed('login');
+              }, semanticsLabel: 'Keluar'),
             ]),
           ),
           const SizedBox(height: 18),
@@ -41,15 +56,15 @@ class LawyerDashboardScreen extends ConsumerWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 // Stat cards (4 cards)
                 Row(children: [
-                  Expanded(child: _StatCard(title: 'Konsultasi hari ini', value: '0', icon: Icons.calendar_today_rounded, color: C.ink)),
+                  Expanded(child: _StatCard(title: 'Konsultasi hari ini', value: '$todayCount', icon: Icons.calendar_today_rounded, color: C.ink)),
                   const SizedBox(width: 12),
-                  Expanded(child: _StatCard(title: 'Total pendapatan', value: 'Rp0rb', icon: Icons.attach_money_rounded, color: C.gold)),
+                  Expanded(child: _StatCard(title: 'Total pendapatan', value: 'Rp${income}rb', icon: Icons.attach_money_rounded, color: C.gold)),
                 ]),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Expanded(child: _StatCard(title: 'Rating klien', value: '5.0', icon: Icons.star_rounded, color: C.gold)),
+                  Expanded(child: _StatCard(title: 'Rating klien', value: profile == null ? '-' : profile.ratingNum.toStringAsFixed(1), icon: Icons.star_rounded, color: C.gold)),
                   const SizedBox(width: 12),
-                  Expanded(child: _StatCard(title: 'Total kasus', value: '0', icon: Icons.assignment_rounded, color: C.ink)),
+                  Expanded(child: _StatCard(title: 'Total kasus', value: profile?.cases ?? '-', icon: Icons.assignment_rounded, color: C.ink)),
                 ]),
 
                 const SizedBox(height: 20),
@@ -62,9 +77,8 @@ class LawyerDashboardScreen extends ConsumerWidget {
                   physics: const BouncingScrollPhysics(),
                   children: [
                     _ActionChip(label: 'Ubah Profil', icon: Icons.edit, onTap: () => context.goNamed('profile')),
+                    _ActionChip(label: 'Profil Pengacara', icon: Icons.workspace_premium_rounded, onTap: () => context.pushNamed('lawyerProfileEdit')),
                     _ActionChip(label: 'Lihat Riwayat', icon: Icons.history_rounded, onTap: () => context.goNamed('consultationHistory')),
-                    _ActionChip(label: 'Atur Jadwal', icon: Icons.schedule_rounded, onTap: () {}),
-                    _ActionChip(label: 'Laporan Keuangan', icon: Icons.receipt_long_rounded, onTap: () {}),
                   ],
                 )),
 
@@ -73,7 +87,10 @@ class LawyerDashboardScreen extends ConsumerWidget {
                 // Konsultasi masuk section
                 Row(children: [
                   const Expanded(child: Text('Konsultasi masuk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink))),
-                  GestureDetector(onTap: () => ref.invalidate(myBookingsProvider),
+                  GestureDetector(onTap: () {
+                    ref.invalidate(myBookingsProvider);
+                    ref.invalidate(myLawyerProfileProvider);
+                  },
                       child: const Text('Muat ulang', style: TextStyle(color: C.ink, fontSize: 13, fontWeight: FontWeight.w600))),
                 ]),
                 const SizedBox(height: 12),

@@ -1,21 +1,60 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/colors.dart';
+import '../../../core/providers.dart';
 import '../../../shared/widgets/widgets.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
-  @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
-}
 
-class _SettingsScreenState extends State<SettingsScreen> {
-  String _lang = 'id';
-  double _textScale = 1.0;
-  String _theme = 'system';
-  bool _nChat = true, _nBooking = true, _nCase = true;
+  Future<void> _clearChats(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus riwayat chat?'),
+        content: const Text('Semua riwayat percakapan chatbot Anda akan dihapus dari server.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Hapus')),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      final api = ref.read(chatApiProvider);
+      final chats = await api.conversations();
+      for (final chat in chats) {
+        await api.remove(chat.id);
+      }
+      ref.read(chatProvider.notifier).newConversation();
+      ref.invalidate(conversationsProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Riwayat chat berhasil dihapus.'),
+            backgroundColor: C.ink,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal menghapus riwayat: $e'),
+            backgroundColor: C.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    final notifier = ref.read(settingsProvider.notifier);
+
     return Scaffold(
       body: SafeArea(
           child: Column(children: [
@@ -29,58 +68,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _Card(
                   title: 'Bahasa',
                   child: DropdownButton<String>(
-                      value: _lang,
+                      value: settings.locale.languageCode,
                       isExpanded: true,
                       underline: const SizedBox.shrink(),
                       items: const [
                         DropdownMenuItem(value: 'id', child: Text('Indonesia')),
                         DropdownMenuItem(value: 'en', child: Text('English'))
                       ],
-                      onChanged: (v) => setState(() => _lang = v ?? 'id'))),
+                      onChanged: (v) => notifier.setLocale(Locale(v ?? 'id')))),
               _Card(
-                  title: 'Ukuran teks (${_textScale.toStringAsFixed(1)}x)',
+                  title: 'Ukuran teks (${settings.textScale.toStringAsFixed(1)}x)',
                   child: Slider(
-                      value: _textScale,
+                      value: settings.textScale,
                       min: 0.9,
                       max: 1.3,
                       divisions: 4,
                       activeColor: C.ink,
                       inactiveColor: C.line,
-                      onChanged: (v) => setState(() => _textScale = v))),
-              _Card(
-                  title: 'Tema',
-                  child: SegmentedButton<String>(
-                      segments: const [
-                        ButtonSegment(value: 'light', label: Text('Terang')),
-                        ButtonSegment(value: 'dark', label: Text('Gelap')),
-                        ButtonSegment(value: 'system', label: Text('Sistem'))
-                      ],
-                      selected: {
-                        _theme
-                      },
-                      onSelectionChanged: (s) =>
-                          setState(() => _theme = s.first),
-                      showSelectedIcon: false)),
+                      onChanged: (v) => notifier.setTextScale(v))),
               _Card(
                   title: 'Notifikasi',
                   child: Column(children: [
                     SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         activeColor: C.ink,
-                        value: _nChat,
-                        onChanged: (v) => setState(() => _nChat = v),
+                        value: settings.notifyChat,
+                        onChanged: (v) => notifier.setNotifyChat(v),
                         title: const Text('Balasan chat')),
                     SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         activeColor: C.ink,
-                        value: _nBooking,
-                        onChanged: (v) => setState(() => _nBooking = v),
+                        value: settings.notifyBooking,
+                        onChanged: (v) => notifier.setNotifyBooking(v),
                         title: const Text('Pengingat booking')),
                     SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         activeColor: C.ink,
-                        value: _nCase,
-                        onChanged: (v) => setState(() => _nCase = v),
+                        value: settings.notifyCase,
+                        onChanged: (v) => notifier.setNotifyCase(v),
                         title: const Text('Update kasus')),
                   ])),
               _Card(
@@ -88,39 +113,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Hapus riwayat chat'),
-                  subtitle: const Text('Simulasi - konfirmasi diperlukan'),
+                  subtitle: const Text('Menghapus semua percakapan chatbot'),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () async {
-                    final ok = await showDialog<bool>(
-                        context: context,
-                        builder: (_) => AlertDialog(
-                                title: const Text('Hapus riwayat chat?'),
-                                content: const Text(
-                                    'Tindakan ini disimulasikan pada prototype.'),
-                                actions: [
-                                  TextButton(
-                                      onPressed: () =>
-                                          Navigator.pop(context, false),
-                                      child: const Text('Batal')),
-                                  FilledButton(
-                                      onPressed: () =>
-                                          Navigator.pop(context, true),
-                                      child: const Text('Hapus'))
-                                ]));
-                    if (ok == true && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Riwayat chat (simulasi) dibersihkan.'),
-                        ),
-                      );
-                    }
-                  },
+                  onTap: () => _clearChats(context, ref),
                 ),
               ),
               _Card(
                 title: 'Tentang & Disclaimer',
                 child: const Text(
-                    'HukumIn adalah prototype konsultasi hukum berbasis AI. AI memberikan informasi umum, bukan nasihat hukum. Keputusan hukum harus dikonsultasikan dengan pengacara berlisensi.',
+                    'HukumIn adalah aplikasi konsultasi hukum berbasis AI. AI memberikan informasi umum, bukan nasihat hukum. Keputusan hukum harus dikonsultasikan dengan pengacara berlisensi.',
                     style:
                         TextStyle(fontSize: 13.5, color: C.gray, height: 1.45)),
               ),

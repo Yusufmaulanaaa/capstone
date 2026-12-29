@@ -13,8 +13,10 @@ List<String> _strList(dynamic v) => v is List ? v.map((e) => '$e').toList() : co
 
 class LawyerModel {
   final String id;
+  final String? userId;
   final String name;
   final String role;
+  final String specialty;
   final String city;
   final String rating;
   final double ratingNum;
@@ -23,6 +25,7 @@ class LawyerModel {
   final String cases;
   final String price;
   final int priceNum;
+  final int pricePerHour;
   final String photo;
   final String about;
   final List<String> practiceAreas;
@@ -31,8 +34,10 @@ class LawyerModel {
 
   const LawyerModel({
     required this.id,
+    this.userId,
     required this.name,
     required this.role,
+    this.specialty = '',
     required this.city,
     required this.rating,
     required this.ratingNum,
@@ -41,6 +46,7 @@ class LawyerModel {
     required this.cases,
     required this.price,
     required this.priceNum,
+    this.pricePerHour = 0,
     required this.photo,
     required this.about,
     required this.practiceAreas,
@@ -56,8 +62,10 @@ class LawyerModel {
     final rawReviews = j['reviews'];
     return LawyerModel(
       id: _idStr(j['id']),
+      userId: j['userId'] == null ? null : '${j['userId']}',
       name: '${j['name'] ?? ''}',
       role: '${j['role'] ?? j['specialty'] ?? 'Pengacara'}',
+      specialty: '${j['specialty'] ?? j['role'] ?? ''}',
       city: '${j['city'] ?? '-'}',
       rating: (j['rating'] ?? ratingNum).toString(),
       ratingNum: ratingNum,
@@ -66,6 +74,7 @@ class LawyerModel {
       cases: j['cases'] != null ? '${j['cases']}' : (casesHandled > 0 ? '$casesHandled kasus' : '-'),
       price: j['price'] != null ? '${j['price']}' : _rupiahPerHour(pricePerHour),
       priceNum: pricePerHour > 0 ? (pricePerHour / 1000).round() : _numI(j['priceNum']),
+      pricePerHour: pricePerHour > 0 ? pricePerHour : _numI(j['priceNum']) * 1000,
       photo: '${j['photo'] ?? j['photoUrl'] ?? ''}',
       about: '${j['about'] ?? ''}',
       practiceAreas: _strList(j['practiceAreas']).isNotEmpty ? _strList(j['practiceAreas']) : _strList(j['specialty']),
