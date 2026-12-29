@@ -18,6 +18,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  String _role = 'client';
   bool _loading = false; bool _loadingGoogle = false; bool _obscure = true;
 
   @override
@@ -29,7 +30,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!(_form.currentState?.validate() ?? false)) return;
     setState(() => _loading = true);
     try {
-      await ref.read(authProvider.notifier).register(name: _name.text, email: _email.text, password: _password.text);
+      await ref.read(authProvider.notifier).register(name: _name.text, email: _email.text, password: _password.text, role: _role);
       if (mounted) context.goNamed('home');
     } on ApiException catch (e) {
       _snack(e.message);
@@ -58,6 +59,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       const Text('Akun disimpan di backend agar chat, booking, dan notifikasi tersinkron.', style: TextStyle(fontSize: 14, color: C.gray, height: 1.45)),
       const SizedBox(height: 20),
       _Field(controller: _name, label: 'Nama lengkap', hint: 'Nama Anda', validator: (v) => (v ?? '').trim().length < 2 ? 'Nama wajib diisi' : null),
+      const SizedBox(height: 12),
+      _RoleField(value: _role, onChanged: (v) => setState(() => _role = v ?? 'client')),
       const SizedBox(height: 12),
       _Field(controller: _email, label: 'Email', hint: 'nama@email.com', keyboardType: TextInputType.emailAddress, validator: (v) { final s = (v ?? '').trim(); if (s.isEmpty) return 'Email wajib diisi'; if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) return 'Format email tidak valid'; return null; }),
       const SizedBox(height: 12),
@@ -88,4 +91,36 @@ class _GoogleButton extends StatelessWidget {
   const _GoogleButton({required this.label, required this.loading, this.onTap});
   @override
   Widget build(BuildContext context) => SizedBox(width: double.infinity, height: 54, child: OutlinedButton(style: OutlinedButton.styleFrom(foregroundColor: C.ink, side: const BorderSide(color: C.line), backgroundColor: C.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))), onPressed: onTap, child: loading ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: C.ink)) : Row(mainAxisAlignment: MainAxisAlignment.center, children: [Container(width: 22, height: 22, alignment: Alignment.center, decoration: BoxDecoration(color: C.white, shape: BoxShape.circle, border: Border.all(color: C.line)), child: const Text('G', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: C.ink))), const SizedBox(width: 10), Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)))])));
+}
+
+class _RoleField extends StatelessWidget {
+  final String value;
+  final ValueChanged<String?>? onChanged;
+  const _RoleField({required this.value, this.onChanged});
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Peran akun', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: C.ink)),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            value: value,
+            items: const [
+              DropdownMenuItem(value: 'client', child: Text('Klien (pengguna)')),
+              DropdownMenuItem(value: 'lawyer', child: Text('Pengacara')),
+            ],
+            onChanged: onChanged,
+            decoration: InputDecoration(
+              hintText: 'Pilih peran',
+              hintStyle: const TextStyle(color: C.gray, fontSize: 14),
+              filled: true,
+              fillColor: C.card,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.ink, width: 1.2)),
+            ),
+          ),
+        ],
+      );
 }

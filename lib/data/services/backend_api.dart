@@ -10,8 +10,8 @@ class AuthRepository {
   final SessionStore _session;
   AuthRepository(this._api, this._session);
 
-  Future<AppUser> register({required String name, required String email, required String password}) async {
-    final data = await _api.post('/api/auth/register', auth: false, body: {'name': name, 'email': email, 'password': password});
+  Future<AppUser> register({required String name, required String email, required String password, String role = 'client'}) async {
+    final data = await _api.post('/api/auth/register', auth: false, body: {'name': name, 'email': email, 'password': password, 'role': role});
     return _saveAuth(data);
   }
 

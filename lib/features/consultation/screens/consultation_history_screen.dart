@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/colors.dart';
 import '../../../core/providers.dart';
-import '../../../core/strings.dart';
 import '../../../data/models/booking_model.dart';
 import '../../../shared/widgets/widgets.dart';
 

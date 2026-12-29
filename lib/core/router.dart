@@ -112,6 +112,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
+          path: '/consultation',
+          name: 'consultation',
+          pageBuilder: (c, s) => _buildPageWithDefaultTransition(
+              context: c, state: s, child: const ConsultationScreen())),
+      GoRoute(
           path: '/lawyer/:id',
           name: 'lawyer',
           pageBuilder: (c, s) {

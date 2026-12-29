@@ -341,10 +341,11 @@ class AuthNotifier extends StateNotifier<AppUser?> {
   Future<void> register(
       {required String name,
       required String email,
-      required String password}) async {
+      required String password,
+      String role = 'client'}) async {
     state = await ref
         .read(authRepositoryProvider)
-        .register(name: name, email: email, password: password);
+        .register(name: name, email: email, password: password, role: role);
     await ref.read(notificationsProvider.notifier).refresh();
   }
 
