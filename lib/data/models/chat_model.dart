@@ -19,6 +19,8 @@ final String qualityLabel;
   final List<String> pcdSteps;
   final String summary;
   final String text;
+  /// Transparansi OCR dari backend (status, confidence, language, attempts).
+  final Map<String, dynamic>? ocr;
 
 const DocumentScanResult({
     required this.fileName,
@@ -37,6 +39,7 @@ const DocumentScanResult({
     required this.pcdSteps,
     required this.summary,
     required this.text,
+    this.ocr,
   });
 
   /// Bangun dari respons `POST /api/documents/scan` (backend PCD/OCR).
@@ -72,6 +75,7 @@ const DocumentScanResult({
       pcdSteps: steps,
       summary: '${j['summary'] ?? ''}',
       text: '${j['text'] ?? ''}',
+      ocr: j['ocr'] is Map ? Map<String, dynamic>.from(j['ocr'] as Map) : null,
     );
   }
 }
