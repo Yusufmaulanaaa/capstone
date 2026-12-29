@@ -5,6 +5,7 @@ import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/home/screens/home_screen.dart';
 import '../features/chat/screens/chat_screen.dart';
 import '../features/lawyer/screens/lawyer_profile_screen.dart';
+import '../features/lawyer/screens/lawyer_profile_edit_screen.dart';
 import '../features/lawyer/screens/lawyer_dashboard_screen.dart';
 import '../features/admin/screens/admin_dashboard_screen.dart';
 import '../features/booking/screens/book_consultation_screen.dart';
@@ -161,6 +162,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                 context: c,
                 state: s,
                 child: LawyerProfileScreen(
+                    lawyer: extra?['lawyer'] as LawyerModel));
+          }),
+      GoRoute(
+          path: '/lawyer-profile-edit',
+          name: 'lawyerProfileEdit',
+          pageBuilder: (c, s) {
+            final extra = s.extra as Map<String, dynamic>?;
+            return _buildPageWithDefaultTransition(
+                context: c,
+                state: s,
+                child: LawyerProfileEditScreen(
                     lawyer: extra?['lawyer'] as LawyerModel));
           }),
       GoRoute(

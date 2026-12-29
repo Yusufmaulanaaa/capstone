@@ -56,6 +56,19 @@ class LawyersApi {
   Future<LawyerModel> detail(String id) async => LawyerModel.fromJson(Map<String, dynamic>.from((await _api.get('/api/lawyers/$id', auth: false)) as Map));
 
   Future<ReviewModel> addReview(String id, {required int rating, String? comment}) async => ReviewModel.fromJson(Map<String, dynamic>.from((await _api.post('/api/lawyers/$id/reviews', body: {'rating': rating, 'comment': comment})) as Map));
+
+  /// Update profil lawyer sendiri (PATCH /api/lawyers/me).
+  Future<LawyerModel> updateProfile({String? name, String? specialty, String? city, int? pricePerHour, String? about, String? photoUrl}) async {
+    final data = await _api.patch('/api/lawyers/me', body: {
+      if (name != null) 'name': name,
+      if (specialty != null) 'specialty': specialty,
+      if (city != null) 'city': city,
+      if (pricePerHour != null) 'pricePerHour': pricePerHour,
+      if (about != null) 'about': about,
+      if (photoUrl != null) 'photoUrl': photoUrl,
+    });
+    return LawyerModel.fromJson(Map<String, dynamic>.from(data as Map));
+  }
 }
 
 class ChatApi {

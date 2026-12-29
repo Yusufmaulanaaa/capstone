@@ -35,6 +35,18 @@ class HomeScreen extends ConsumerWidget {
                   CircleBtn(icon: Icons.notifications_none_rounded, dot: unread > 0, semanticsLabel: 'Notifications', onTap: () => context.pushNamed('notifications')),
                 ]),
                 const SizedBox(height: 18),
+                // Quick actions
+                SizedBox(height: 100, child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  children: [
+                    _QuickChip(icon: Icons.search_rounded, label: 'Cari Pengacara', onTap: () => context.goNamed('consultation')),
+                    _QuickChip(icon: Icons.auto_awesome_rounded, label: 'Chatbot AI', onTap: () => context.goNamed('chat')),
+                    _QuickChip(icon: Icons.history_rounded, label: 'Riwayat', onTap: () => context.goNamed('consultationHistory')),
+                    _QuickChip(icon: Icons.person_rounded, label: 'Profile', onTap: () => context.goNamed('profile')),
+                  ],
+                )),
+                const SizedBox(height: 20),
                 // Hero
                 Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [C.ink, Color(0xFF30303C)]), borderRadius: BorderRadius.circular(24), boxShadow: const [BoxShadow(color: Color(0x240A0A0F), blurRadius: 18, offset: Offset(0, 8))]), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Ceritakan kasusmu,\nAI bantu langkah awal', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: C.white, height: 1.2)),
@@ -55,7 +67,7 @@ class HomeScreen extends ConsumerWidget {
                   error: (e, _) => Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text('Gagal memuat pengacara: $e', style: const TextStyle(color: C.gray))),
                   data: (lawyers) {
                     if (lawyers.isEmpty) {
-                      return const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('Belum ada pengacara terdaftar.', style: TextStyle(color: C.gray)));
+                      return const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: Text('Belum ada pengacara terdaftar.', style: TextStyle(color: C.gray))));
                     }
                     return Column(children: [
                       for (final l in lawyers.take(6)) ...[
@@ -72,4 +84,27 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _QuickChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  const _QuickChip({required this.icon, required this.label, required this.onTap});
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      width: 110,
+      margin: const EdgeInsets.only(right: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: C.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: C.line),
+          boxShadow: const [BoxShadow(color: Color(0x120A0A0F), blurRadius: 10, offset: Offset(0, 4))]),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 40, height: 40, decoration: BoxDecoration(color: C.ink.withAlpha(20), borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: C.ink, size: 20)),
+        const SizedBox(height: 8),
+        Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: C.ink), maxLines: 2, overflow: TextOverflow.ellipsis),
+      ]),
+    ),
+  );
 }

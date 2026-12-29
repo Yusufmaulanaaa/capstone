@@ -10,6 +10,7 @@ abstract final class C {
   static const Color card = Color(0xFFF7F7F8);
   static const Color outer = Color(0xFFEDEEF1);
   static const Color red = Color(0xFFEF4444);
+  static const Color green = Color(0xFF10B981);
   static const Color gold = Color(0xFFF5B301);
 
   // Dark mode tokens (same palette inverted, as specified)
@@ -25,6 +26,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color line;
   final Color card;
   final Color red;
+  final Color green;
   final Color gold;
   const AppColors({
     required this.ink,
@@ -33,6 +35,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.line,
     required this.card,
     required this.red,
+    required this.green,
     required this.gold,
   });
 
@@ -43,6 +46,7 @@ class AppColors extends ThemeExtension<AppColors> {
     line: C.line,
     card: C.card,
     red: C.red,
+    green: C.green,
     gold: C.gold,
   );
 
@@ -53,6 +57,7 @@ class AppColors extends ThemeExtension<AppColors> {
     line: C.darkLine,
     card: C.darkCard,
     red: C.red,
+    green: C.green,
     gold: C.gold,
   );
 
@@ -64,6 +69,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? line,
     Color? card,
     Color? red,
+    Color? green,
     Color? gold,
   }) =>
       AppColors(
@@ -73,6 +79,7 @@ class AppColors extends ThemeExtension<AppColors> {
         line: line ?? this.line,
         card: card ?? this.card,
         red: red ?? this.red,
+        green: green ?? this.green,
         gold: gold ?? this.gold,
       );
 
@@ -87,6 +94,7 @@ class AppColors extends ThemeExtension<AppColors> {
       line: l(line, other.line),
       card: l(card, other.card),
       red: l(red, other.red),
+      green: l(green, other.green),
       gold: l(gold, other.gold),
     );
   }

@@ -26,15 +26,32 @@ class LawyerProfileScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: HukumAppBar(
                   title: AppStrings.profile,
-                  action: Semantics(
-                    label: isSaved ? 'Remove from saved' : 'Save lawyer',
-                    button: true,
-                    child: CircleBtn(
-                      icon: isSaved
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      onTap: () => savedNotifier.toggle(lawyer),
-                    ),
+                  action: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                        label: isSaved ? 'Remove from saved' : 'Save lawyer',
+                        button: true,
+                        child: CircleBtn(
+                          icon: isSaved
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          onTap: () => savedNotifier.toggle(lawyer),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Semantics(
+                        label: 'Edit profil',
+                        button: true,
+                        child: CircleBtn(
+                          icon: Icons.edit_rounded,
+                          onTap: () => context.pushNamed(
+                            'lawyerProfileEdit',
+                            extra: {'lawyer': lawyer},
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
