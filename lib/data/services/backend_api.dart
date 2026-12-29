@@ -41,6 +41,29 @@ class AuthRepository {
     final user = map['user'] is Map ? Map<String, dynamic>.from(map['user']) : map;
     return AppUser.fromJson(user);
   }
+
+  /// Admin: daftar semua pengguna.
+  Future<List<Map<String, dynamic>>> listUsers() async {
+    final data = await _api.get('/api/auth/users');
+    return (data as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+  }
+
+  /// Admin: update role/nama pengguna.
+  Future<Map<String, dynamic>> updateUser(String id, {String? name, String? role}) async {
+    final body = <String, dynamic>{};
+    if (name != null) body['name'] = name;
+    if (role != null) body['role'] = role;
+    return Map<String, dynamic>.from((await _api.patch('/api/auth/users/$id', body: body)) as Map);
+  }
+
+  /// Admin: hapus pengguna.
+  Future<void> deleteUser(String id) async => _api.delete('/api/auth/users/$id');
+
+  /// Pengguna: update nama profil sendiri.
+  Future<AppUser> updateProfile({required String name}) async {
+    final data = await _api.patch('/api/auth/me', body: {'name': name});
+    return AppUser.fromJson(Map<String, dynamic>.from(data as Map));
+  }
 }
 
 class LawyersApi {
@@ -56,6 +79,12 @@ class LawyersApi {
   Future<LawyerModel> detail(String id) async => LawyerModel.fromJson(Map<String, dynamic>.from((await _api.get('/api/lawyers/$id', auth: false)) as Map));
 
   Future<ReviewModel> addReview(String id, {required int rating, String? comment}) async => ReviewModel.fromJson(Map<String, dynamic>.from((await _api.post('/api/lawyers/$id/reviews', body: {'rating': rating, 'comment': comment})) as Map));
+
+  /// Admin: verifikasi/non-verifikasi pengacara.
+  Future<LawyerModel> verifyLawyer(String id, {bool verified = true}) async {
+    final data = await _api.patch('/api/lawyers/$id/verify', body: {'verified': verified});
+    return LawyerModel.fromJson(Map<String, dynamic>.from(data as Map));
+  }
 
   /// Update profil lawyer sendiri (PATCH /api/lawyers/me).
   Future<LawyerModel> updateProfile({String? name, String? specialty, String? city, int? pricePerHour, String? about, String? photoUrl}) async {

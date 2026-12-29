@@ -8,6 +8,8 @@ import '../features/lawyer/screens/lawyer_profile_screen.dart';
 import '../features/lawyer/screens/lawyer_profile_edit_screen.dart';
 import '../features/lawyer/screens/lawyer_dashboard_screen.dart';
 import '../features/admin/screens/admin_dashboard_screen.dart';
+import '../features/admin/screens/admin_lawyer_verification_screen.dart';
+import '../features/admin/screens/admin_user_management_screen.dart';
 import '../features/booking/screens/book_consultation_screen.dart';
 import '../features/booking/screens/booking_confirmed_screen.dart';
 import '../features/document/screens/document_screen.dart';
@@ -175,6 +177,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 child: LawyerProfileEditScreen(
                     lawyer: extra?['lawyer'] as LawyerModel));
           }),
+      GoRoute(
+          path: '/admin-user-management',
+          name: 'adminUserManagement',
+          pageBuilder: (c, s) => _buildPageWithDefaultTransition(
+              context: c, state: s, child: const AdminUserManagementScreen())),
+      GoRoute(
+          path: '/admin-lawyer-verification',
+          name: 'adminLawyerVerification',
+          pageBuilder: (c, s) => _buildPageWithDefaultTransition(
+              context: c, state: s, child: const AdminLawyerVerificationScreen())),
       GoRoute(
           path: '/book',
           name: 'book',

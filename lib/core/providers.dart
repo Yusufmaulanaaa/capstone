@@ -367,6 +367,10 @@ class AuthNotifier extends StateNotifier<AppUser?> {
     ref.read(chatProvider.notifier).newConversation();
     ref.read(notificationsProvider.notifier).state = const [];
   }
+
+  Future<void> updateProfile({required String name}) async {
+    state = await ref.read(authRepositoryProvider).updateProfile(name: name);
+  }
 }
 
 final authProvider =
