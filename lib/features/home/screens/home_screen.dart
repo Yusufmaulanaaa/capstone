@@ -41,8 +41,6 @@ class HomeScreen extends ConsumerWidget {
                   physics: const BouncingScrollPhysics(),
                   children: [
                     _QuickChip(icon: Icons.search_rounded, label: 'Cari Pengacara', onTap: () => context.goNamed('consultation')),
-                    _QuickChip(icon: Icons.auto_awesome_rounded, label: 'Chatbot AI', onTap: () => context.goNamed('chat')),
-                    _QuickChip(icon: Icons.history_rounded, label: 'Riwayat', onTap: () => context.goNamed('consultationHistory')),
                     _QuickChip(icon: Icons.person_rounded, label: 'Profile', onTap: () => context.goNamed('profile')),
                   ],
                 )),
@@ -53,7 +51,6 @@ class HomeScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   const Text('Chat, rekomendasi pengacara, booking, dan notifikasi terhubung ke backend HukumIn.', style: TextStyle(fontSize: 13, color: Color(0xD9FFFFFF), height: 1.4)),
                   const SizedBox(height: 14),
-                  GestureDetector(onTap: () => context.goNamed('chat'), child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), decoration: BoxDecoration(color: C.white, borderRadius: BorderRadius.circular(14)), child: const Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.auto_awesome_rounded, size: 18, color: C.ink), SizedBox(width: 8), Flexible(child: Text('Mulai Chatbot', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: C.ink)))]))),
                 ])),
                 const SizedBox(height: 20),
                 // Lawyer list

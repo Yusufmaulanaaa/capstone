@@ -178,6 +178,13 @@ final myBookingsProvider =
   if (user == null) return const <BookingModel>[];
   return ref.watch(bookingsApiProvider).list();
 });
+final bookingsForUserProvider =
+    FutureProvider.autoDispose<List<BookingModel>>((ref) async {
+  final user = ref.watch(authProvider);
+  if (user == null) return const <BookingModel>[];
+  if (user.role == 'lawyer') return ref.watch(bookingsApiProvider).incoming();
+  return ref.watch(bookingsApiProvider).list();
+});
 final bookingSlotsProvider = FutureProvider.autoDispose
     .family<List<Map<String, dynamic>>, ({String lawyerId, String date})>(
         (ref, q) => ref.watch(bookingsApiProvider).slots(q.lawyerId, q.date));

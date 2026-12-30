@@ -28,7 +28,8 @@ class BookingModel {
   final String lawyerId;
   final String lawyerName;
   final String lawyerRole;
-  final String lawyerPhoto;
+final String lawyerPhoto;
+  final String? clientName;
   final String price;
   final int priceNum;
   final DateTime date;
@@ -42,7 +43,8 @@ class BookingModel {
     this.lawyerId = '',
     required this.lawyerName,
     required this.lawyerRole,
-    required this.lawyerPhoto,
+required this.lawyerPhoto,
+    this.clientName,
     required this.price,
     required this.priceNum,
     required this.date,
@@ -63,7 +65,8 @@ class BookingModel {
       lawyerId: '${j['lawyerId'] ?? lawyer['id'] ?? ''}',
       lawyerName: '${lawyer['name'] ?? j['lawyerName'] ?? 'Pengacara'}',
       lawyerRole: '${lawyer['role'] ?? lawyer['specialty'] ?? j['lawyerRole'] ?? ''}',
-      lawyerPhoto: '${lawyer['photoUrl'] ?? j['lawyerPhoto'] ?? ''}',
+lawyerPhoto: '${lawyer['photoUrl'] ?? j['lawyerPhoto'] ?? ''}',
+      clientName: j['clientName']?.toString() ?? (j['client'] is Map ? '${j['client']['name'] ?? ''}' : null),
       price: j['price'] != null ? '${j['price']}' : _rupiah(totalInt),
       priceNum: totalInt > 0 ? (totalInt / 1000).round() : (j['priceNum'] is num ? (j['priceNum'] as num).toInt() : 0),
       date: parsedDate,

@@ -12,7 +12,7 @@ class LawyerDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider);
-    final bookingsAsync = ref.watch(myBookingsProvider);
+    final bookingsAsync = ref.watch(bookingsForUserProvider);
     final profile = ref.watch(myLawyerProfileProvider).valueOrNull;
     final bookings = bookingsAsync.valueOrNull ?? const <BookingModel>[];
     final today = DateTime.now();
@@ -88,8 +88,8 @@ class LawyerDashboardScreen extends ConsumerWidget {
                 Row(children: [
                   const Expanded(child: Text('Konsultasi masuk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: C.ink))),
                   GestureDetector(onTap: () {
-                    ref.invalidate(myBookingsProvider);
-                    ref.invalidate(myLawyerProfileProvider);
+ref.invalidate(bookingsForUserProvider);
+                  ref.invalidate(myLawyerProfileProvider);
                   },
                       child: const Text('Muat ulang', style: TextStyle(color: C.ink, fontSize: 13, fontWeight: FontWeight.w600))),
                 ]),
@@ -164,12 +164,13 @@ class _BookingRow extends StatelessWidget {
         border: Border.all(color: C.line),
         boxShadow: const [BoxShadow(color: Color(0x120A0A0F), blurRadius: 12, offset: Offset(0, 4))]),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Avatar(name: 'Klien', url: '', size: 44),
+      Avatar(name: booking.clientName ?? (booking.lawyerName.isNotEmpty ? booking.lawyerName : 'Klien'), url: '', size: 44),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(booking.lawyerName.isNotEmpty ? booking.lawyerName : 'Klien',
+        Text(booking.clientName ?? (booking.lawyerName.isNotEmpty ? booking.lawyerName : 'Klien'),
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: C.ink)),
+        if (booking.lawyerRole.isNotEmpty) Text(booking.lawyerRole, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.gray)),
         const SizedBox(height: 4),
         Text('${booking.date.day}/${booking.date.month}/${booking.date.year} · ${booking.time}',
             style: const TextStyle(fontSize: 12, color: C.gray)),

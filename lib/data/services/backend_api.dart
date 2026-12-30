@@ -146,6 +146,8 @@ class BookingsApi {
   Future<List<Map<String, dynamic>>> slots(String lawyerId, String date) async => ((await _api.get('/api/bookings/slots', query: {'lawyerId': lawyerId, 'date': date})) as List).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
   Future<BookingModel> create({required String lawyerId, required String date, required String time, required String type, String? note}) async => BookingModel.fromJson(Map<String, dynamic>.from((await _api.post('/api/bookings', body: {'lawyerId': lawyerId, 'date': date, 'time': time, 'type': type, 'note': note})) as Map));
   Future<List<BookingModel>> list({String? status}) async => ((await _api.get('/api/bookings', query: {'status': status})) as List).whereType<Map>().map((e) => BookingModel.fromJson(Map<String, dynamic>.from(e))).toList();
+  /// Konsultasi yang masuk untuk akun pengacara.
+  Future<List<BookingModel>> incoming() async => ((await _api.get('/api/bookings/incoming')) as List).whereType<Map>().map((e) => BookingModel.fromJson(Map<String, dynamic>.from(e))).toList();
   Future<BookingModel> cancel(String id) async => BookingModel.fromJson(Map<String, dynamic>.from((await _api.patch('/api/bookings/$id/cancel')) as Map));
   Future<BookingModel> reschedule(String id, {required String date, required String time}) async => BookingModel.fromJson(Map<String, dynamic>.from((await _api.patch('/api/bookings/$id/reschedule', body: {'date': date, 'time': time})) as Map));
 }

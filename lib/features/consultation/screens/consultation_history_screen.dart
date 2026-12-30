@@ -42,7 +42,7 @@ class _ConsultationHistoryScreenState extends ConsumerState<ConsultationHistoryS
 
   @override
   Widget build(BuildContext context) {
-    final async = ref.watch(myBookingsProvider);
+    final async = ref.watch(bookingsForUserProvider);
     final user = ref.watch(authProvider);
     return Scaffold(
       body: SafeArea(
@@ -56,7 +56,7 @@ class _ConsultationHistoryScreenState extends ConsumerState<ConsultationHistoryS
                 Text('Riwayat Konsultasi', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: C.ink)),
                 Text('Daftar booking konsultasi Anda', style: TextStyle(fontSize: 12.5, color: C.gray)),
               ])),
-              CircleBtn(icon: Icons.refresh_rounded, onTap: () => ref.invalidate(myBookingsProvider), semanticsLabel: 'Muat ulang'),
+              CircleBtn(icon: Icons.refresh_rounded, onTap: () => ref.invalidate(bookingsForUserProvider), semanticsLabel: 'Muat ulang'),
             ]),
           ),
           Padding(
@@ -79,11 +79,11 @@ class _ConsultationHistoryScreenState extends ConsumerState<ConsultationHistoryS
                     error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       const Icon(Icons.cloud_off_outlined, size: 48, color: C.line),
                       const SizedBox(height: 12),
-                      const Text('Gagal memuat riwayat', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: C.ink)),
+const Text('Gagal memuat riwayat', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: C.ink)),
                       const SizedBox(height: 8),
                       Text('$e', textAlign: TextAlign.center, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.gray)),
                       const SizedBox(height: 16),
-                      SizedBox(width: 180, child: BlackButton(label: 'Coba lagi', onTap: () => ref.invalidate(myBookingsProvider))),
+                      SizedBox(width: 180, child: BlackButton(label: 'Coba lagi', onTap: () => ref.invalidate(bookingsForUserProvider))),
                     ]))),
                     data: (bookings) {
                       final items = bookings.where(_match).toList();
@@ -98,7 +98,7 @@ class _ConsultationHistoryScreenState extends ConsumerState<ConsultationHistoryS
                       }
                       return RefreshIndicator(
                         color: C.ink,
-                        onRefresh: () async => ref.invalidate(myBookingsProvider),
+                        onRefresh: () async => ref.invalidate(bookingsForUserProvider),
                         child: ListView.separated(
                           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                           padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -110,10 +110,10 @@ class _ConsultationHistoryScreenState extends ConsumerState<ConsultationHistoryS
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(color: C.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: C.line), boxShadow: const [BoxShadow(color: Color(0x120A0A0F), blurRadius: 12, offset: Offset(0, 4))]),
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Avatar(name: b.lawyerName, url: b.lawyerPhoto, size: 48),
+Avatar(name: b.clientName ?? b.lawyerName, url: b.clientName == null ? b.lawyerPhoto : '', size: 48),
                                 const SizedBox(width: 12),
                                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(b.lawyerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: C.ink)),
+                                  Text(b.clientName ?? b.lawyerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: C.ink)),
                                   if (b.lawyerRole.isNotEmpty) Text(b.lawyerRole, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.gray)),
                                   const SizedBox(height: 8),
                                   Row(children: [
