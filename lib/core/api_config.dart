@@ -5,21 +5,12 @@ class ApiConfig {
   static const String _envHost = String.fromEnvironment('API_HOST', defaultValue: '10.0.2.2');
   static const String _envScheme = String.fromEnvironment('API_SCHEME', defaultValue: 'http');
 
-  static String get baseUrl {
-    if (_envBase.isNotEmpty) return _envBase;
-    final scheme = _envScheme.isNotEmpty ? _envScheme : 'http';
-    if (kIsWeb) return '${scheme}://localhost:3000';
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return '${scheme}://$_envHost:3000';
-      case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
-      case TargetPlatform.windows:
-      case TargetPlatform.linux:
-      case TargetPlatform.fuchsia:
-        return '${scheme}://localhost:3000';
-    }
-  }
+static String get baseUrl {
+  if (_envBase.isNotEmpty) return _envBase;
+  // Default ke backend yang sudah di-deploy (Cloudflare tunnel).
+  // Override via --dart-define=API_BASE_URL=... untuk dev lokal.
+  return 'https://petite-min-angel-updates.trycloudflare.com';
+}
 
   static Uri uri(String path, [Map<String, dynamic>? query]) {
     final normalized = path.startsWith('/') ? path : '/$path';
