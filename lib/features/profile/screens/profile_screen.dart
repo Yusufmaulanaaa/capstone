@@ -16,6 +16,11 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _nameCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _photoCtrl = TextEditingController();
+  final _cityCtrl = TextEditingController();
+  final _bioCtrl = TextEditingController();
+  final _birthDateCtrl = TextEditingController();
   bool _saving = false;
 
   @override
@@ -23,15 +28,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     super.initState();
     final user = ref.read(authProvider);
     _nameCtrl.text = user?.name ?? '';
+    _phoneCtrl.text = user?.phone ?? '';
+    _cityCtrl.text = user?.city ?? '';
+    _bioCtrl.text = user?.bio ?? '';
+    _birthDateCtrl.text = user?.birthDate ?? '';
+    _photoCtrl.text = user?.photoUrl ?? '';
   }
 
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _phoneCtrl.dispose();
+    _photoCtrl.dispose();
+    _cityCtrl.dispose();
+    _bioCtrl.dispose();
+    _birthDateCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _saveName() async {
+  Future<void> _saveProfile() async {
     final name = _nameCtrl.text.trim();
     if (name.length < 2) {
       _showSnack('Nama minimal 2 karakter', error: true);
@@ -40,8 +55,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _saving = true);
     try {
-      await ref.read(authProvider.notifier).updateProfile(name: name);
-      _nameCtrl.text = ref.read(authProvider)?.name ?? name;
+      await ref.read(authProvider.notifier).updateProfile(
+            name: name,
+            phone: _phoneCtrl.text.trim(),
+            photoUrl: _photoCtrl.text.trim(),
+            bio: _bioCtrl.text.trim(),
+            city: _cityCtrl.text.trim(),
+            birthDate: _birthDateCtrl.text.trim(),
+          );
+      final next = ref.read(authProvider);
+      _nameCtrl.text = next?.name ?? name;
+      _phoneCtrl.text = next?.phone ?? '';
+      _cityCtrl.text = next?.city ?? '';
+      _bioCtrl.text = next?.bio ?? '';
+      _birthDateCtrl.text = next?.birthDate ?? '';
       _showSnack('Profil berhasil disimpan', error: false);
     } on ApiException catch (e) {
       _showSnack(e.message, error: true);
@@ -69,8 +96,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ref.listen<AppUser?>(authProvider, (prev, next) {
       if (next == null) {
         _nameCtrl.clear();
-      } else if (!_saving && _nameCtrl.text.trim() != next.name) {
-        _nameCtrl.text = next.name;
+        _phoneCtrl.clear();
+        _cityCtrl.clear();
+        _bioCtrl.clear();
+        _birthDateCtrl.clear();
+        _photoCtrl.clear();
+      } else if (!_saving) {
+        if (_nameCtrl.text.trim() != next.name) _nameCtrl.text = next.name;
+        if (_phoneCtrl.text.trim() != (next.phone ?? '')) _phoneCtrl.text = next.phone ?? '';
+        if (_cityCtrl.text.trim() != (next.city ?? '')) _cityCtrl.text = next.city ?? '';
+        if (_bioCtrl.text.trim() != (next.bio ?? '')) _bioCtrl.text = next.bio ?? '';
+        if (_birthDateCtrl.text.trim() != (next.birthDate ?? '')) _birthDateCtrl.text = next.birthDate ?? '';
+        if (_photoCtrl.text.trim() != (next.photoUrl ?? '')) _photoCtrl.text = next.photoUrl ?? '';
       }
     });
 
@@ -114,7 +151,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   controller: _nameCtrl,
                   enabled: !_saving,
                   textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _saving ? null : _saveName(),
+                  onFieldSubmitted: (_) => _saving ? null : _saveProfile(),
                   style: const TextStyle(fontSize: 14.5, color: C.ink),
                   decoration: _inputDecoration('Nama Anda'),
                 ),
@@ -128,6 +165,63 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   style: const TextStyle(fontSize: 14.5, color: C.gray),
                   decoration: _inputDecoration('nama@email.com', readOnlyFill: true),
                 ),
+                const SizedBox(height: 14),
+                _FieldLabel('Nomor telepon'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _phoneCtrl,
+                  enabled: !_saving,
+                  keyboardType: TextInputType.phone,
+                  style: const TextStyle(fontSize: 14.5, color: C.ink),
+                  decoration: _inputDecoration('08xxxxxxxxxx'),
+                ),
+                const SizedBox(height: 14),
+                _FieldLabel('Foto profil (URL)'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _photoCtrl,
+                  enabled: !_saving,
+                  style: const TextStyle(fontSize: 14.5, color: C.ink),
+                  decoration: _inputDecoration('https://...'),
+                ),
+                const SizedBox(height: 14),
+                _FieldLabel('Kota / Domisili'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _cityCtrl,
+                  enabled: !_saving,
+                  style: const TextStyle(fontSize: 14.5, color: C.ink),
+                  decoration: _inputDecoration('Contoh: Jakarta'),
+                ),
+                const SizedBox(height: 14),
+                _FieldLabel('Tanggal lahir'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _birthDateCtrl,
+                  enabled: !_saving,
+                  keyboardType: TextInputType.datetime,
+                  style: const TextStyle(fontSize: 14.5, color: C.ink),
+                  decoration: _inputDecoration('YYYY-MM-DD'),
+                ),
+                const SizedBox(height: 14),
+                _FieldLabel('Tentang Anda'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _bioCtrl,
+                  enabled: !_saving,
+                  maxLines: 3,
+                  style: const TextStyle(fontSize: 14.5, color: C.ink),
+                  decoration: InputDecoration(
+                    hintText: 'Ceritakan sedikit tentang diri Anda',
+                    hintStyle: const TextStyle(color: C.gray, fontSize: 14),
+                    filled: true,
+                    fillColor: C.card,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)),
+                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.line)),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: C.ink, width: 1.2)),
+                  ),
+                ),
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
@@ -135,7 +229,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: BlackButton(
                     label: 'Simpan Perubahan',
                     loading: _saving,
-                    onTap: _saveName,
+                    onTap: _saveProfile,
                   ),
                 ),
                 const SizedBox(height: 20),

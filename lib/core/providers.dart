@@ -389,8 +389,22 @@ class AuthNotifier extends StateNotifier<AppUser?> {
     ref.read(notificationsProvider.notifier).state = const [];
   }
 
-  Future<void> updateProfile({required String name}) async {
-    state = await ref.read(authRepositoryProvider).updateProfile(name: name);
+  Future<void> updateProfile({
+    String? name,
+    String? photoUrl,
+    String? phone,
+    String? bio,
+    String? city,
+    String? birthDate,
+  }) async {
+    state = await ref.read(authRepositoryProvider).updateProfile(
+          name: name,
+          photoUrl: photoUrl,
+          phone: phone,
+          bio: bio,
+          city: city,
+          birthDate: birthDate,
+        );
   }
 }
 

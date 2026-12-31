@@ -38,6 +38,7 @@ abstract final class AppStrings {
   static const rating = 'Rating';
   static const experience = 'Experience';
   static const cases = 'Cases';
+  static const lawyerDetail = 'Latar belakang & metode';
   static const verified = 'Verified';
   static const bookConsultation = 'Book consultation';
 

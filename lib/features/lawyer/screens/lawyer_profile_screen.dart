@@ -153,6 +153,30 @@ class LawyerProfileScreen extends ConsumerWidget {
                         ]),
                       ),
                       const SizedBox(height: 24),
+                      // Latar belakang & metode konsultasi
+                      const _SectionHeader(AppStrings.lawyerDetail),
+                      const SizedBox(height: 10),
+                      _DetailRow(
+                          icon: Icons.school_rounded,
+                          label: 'Pendidikan',
+                          value: lawyer.education ?? '-'),
+                      _DetailRow(
+                          icon: Icons.verified_rounded,
+                          label: 'Sertifikasi',
+                          value: lawyer.certification ?? '-'),
+                      _DetailRow(
+                          icon: Icons.language_rounded,
+                          label: 'Bahasa',
+                          value: lawyer.languages.isNotEmpty
+                              ? lawyer.languages.join(', ')
+                              : '-'),
+                      _DetailRow(
+                          icon: Icons.people_outline_rounded,
+                          label: 'Metode konsultasi',
+                          value: lawyer.consultationModes.isNotEmpty
+                              ? lawyer.consultationModes.join(', ')
+                              : '-'),
+                      const SizedBox(height: 24),
                       // Reviews
                       const _SectionHeader(AppStrings.reviews),
                       const SizedBox(height: 10),
@@ -267,6 +291,45 @@ class _Divider extends StatelessWidget {
         width: 1,
         height: 36,
         color: C.line,
+      );
+}
+
+class _DetailRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  const _DetailRow({required this.icon, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+                color: C.card,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: C.line)),
+            child: Icon(icon, color: C.ink, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label,
+                  style: const TextStyle(
+                      fontSize: 12, color: C.gray, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 14, color: C.ink, fontWeight: FontWeight.w600),
+              ),
+            ]),
+          ),
+        ]),
       );
 }
 

@@ -31,6 +31,10 @@ class LawyerModel {
   final List<String> practiceAreas;
   final List<ReviewModel> reviews;
   final bool verified;
+  final String? education;
+  final String? certification;
+  final List<String> languages;
+  final List<String> consultationModes;
 
   const LawyerModel({
     required this.id,
@@ -52,6 +56,10 @@ class LawyerModel {
     required this.practiceAreas,
     required this.reviews,
     this.verified = true,
+    this.education,
+    this.certification,
+    this.languages = const <String>[],
+    this.consultationModes = const <String>[],
   });
 
   factory LawyerModel.fromJson(Map<String, dynamic> j) {
@@ -80,8 +88,18 @@ class LawyerModel {
       practiceAreas: _strList(j['practiceAreas']).isNotEmpty ? _strList(j['practiceAreas']) : _strList(j['specialty']),
       reviews: rawReviews is List ? rawReviews.whereType<Map>().map((e) => ReviewModel.fromJson(Map<String, dynamic>.from(e))).toList() : const <ReviewModel>[],
       verified: j['verified'] == true,
+      education: j['education'] == null ? null : '${j['education']}',
+      certification: j['certification'] == null ? null : '${j['certification']}',
+      languages: _strList(j['languages']).isNotEmpty ? _strList(j['languages']) : _commaStr(j['languages']),
+      consultationModes: _strList(j['consultationModes']).isNotEmpty ? _strList(j['consultationModes']) : _commaStr(j['consultationModes']),
     );
   }
+}
+
+List<String> _commaStr(dynamic v) {
+  if (v == null) return const <String>[];
+  if (v is String) return v.split(',').where((e) => e.trim().isNotEmpty).map((e) => e.trim()).toList();
+  return const <String>[];
 }
 
 class ReviewModel {

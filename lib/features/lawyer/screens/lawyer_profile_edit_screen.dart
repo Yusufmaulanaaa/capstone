@@ -21,6 +21,10 @@ class _LawyerProfileEditScreenState extends ConsumerState<LawyerProfileEditScree
   final _priceCtrl = TextEditingController();
   final _aboutCtrl = TextEditingController();
   final _photoCtrl = TextEditingController();
+  final _educationCtrl = TextEditingController();
+  final _certificationCtrl = TextEditingController();
+  final _languagesCtrl = TextEditingController();
+  final _consultationModesCtrl = TextEditingController();
   bool _loading = false;
   bool _loadingProfile = true;
   String? _loadError;
@@ -44,6 +48,10 @@ class _LawyerProfileEditScreenState extends ConsumerState<LawyerProfileEditScree
     _priceCtrl.text = (lawyer.pricePerHour > 0 ? lawyer.pricePerHour : lawyer.priceNum * 1000).toString();
     _aboutCtrl.text = lawyer.about;
     _photoCtrl.text = lawyer.photo;
+    _educationCtrl.text = lawyer.education ?? '';
+    _certificationCtrl.text = lawyer.certification ?? '';
+    _languagesCtrl.text = lawyer.languages.join(', ');
+    _consultationModesCtrl.text = lawyer.consultationModes.join(', ');
   }
 
   Future<void> _load() async {
@@ -73,6 +81,10 @@ class _LawyerProfileEditScreenState extends ConsumerState<LawyerProfileEditScree
     _priceCtrl.dispose();
     _aboutCtrl.dispose();
     _photoCtrl.dispose();
+    _educationCtrl.dispose();
+    _certificationCtrl.dispose();
+    _languagesCtrl.dispose();
+    _consultationModesCtrl.dispose();
     super.dispose();
   }
 
@@ -93,6 +105,10 @@ class _LawyerProfileEditScreenState extends ConsumerState<LawyerProfileEditScree
             pricePerHour: int.tryParse(_priceCtrl.text.trim()),
             about: _aboutCtrl.text.trim(),
             photoUrl: _photoCtrl.text.trim(),
+            education: _educationCtrl.text.trim(),
+            certification: _certificationCtrl.text.trim(),
+            languages: _languagesCtrl.text.trim(),
+            consultationModes: _consultationModesCtrl.text.trim(),
           );
       if (name != (ref.read(authProvider)?.name ?? '')) {
         await ref.read(authProvider.notifier).updateProfile(name: name);
@@ -163,6 +179,14 @@ class _LawyerProfileEditScreenState extends ConsumerState<LawyerProfileEditScree
                         _Field(controller: _photoCtrl, label: 'Foto profil (URL)', hint: 'Link gambar profil'),
                         const SizedBox(height: 14),
                         _Field(controller: _aboutCtrl, label: 'Tentang Anda', hint: 'Ceritakan pengalaman dan keahlian Anda', maxLines: 4),
+                        const SizedBox(height: 14),
+                        _Field(controller: _educationCtrl, label: 'Pendidikan', hint: 'Contoh: Universitas Indonesia, S.H.'),
+                        const SizedBox(height: 14),
+                        _Field(controller: _certificationCtrl, label: 'Sertifikasi', hint: 'Contoh: Lembaga Bantuan Hukum'),
+                        const SizedBox(height: 14),
+                        _Field(controller: _languagesCtrl, label: 'Bahasa yang dikuasai', hint: 'Contoh: Indonesia, Inggris, Jawa'),
+                        const SizedBox(height: 14),
+                        _Field(controller: _consultationModesCtrl, label: 'Metode konsultasi', hint: 'Contoh: Offline, Online'),
                         const SizedBox(height: 24),
                         SizedBox(width: double.infinity, height: 54, child: BlackButton(
                           label: 'Simpan Perubahan',

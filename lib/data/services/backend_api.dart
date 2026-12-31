@@ -59,9 +59,23 @@ class AuthRepository {
   /// Admin: hapus pengguna.
   Future<void> deleteUser(String id) async => _api.delete('/api/auth/users/$id');
 
-  /// Pengguna: update nama profil sendiri.
-  Future<AppUser> updateProfile({required String name}) async {
-    final data = await _api.patch('/api/auth/me', body: {'name': name});
+  /// Pengguna: update profil sendiri.
+  Future<AppUser> updateProfile({
+    String? name,
+    String? photoUrl,
+    String? phone,
+    String? bio,
+    String? city,
+    String? birthDate,
+  }) async {
+    final body = <String, dynamic>{};
+    if (name != null) body['name'] = name;
+    if (photoUrl != null) body['photoUrl'] = photoUrl;
+    if (phone != null) body['phone'] = phone;
+    if (bio != null) body['bio'] = bio;
+    if (city != null) body['city'] = city;
+    if (birthDate != null) body['birthDate'] = birthDate;
+    final data = await _api.patch('/api/auth/me', body: body);
     return AppUser.fromJson(Map<String, dynamic>.from(data as Map));
   }
 }
@@ -90,7 +104,18 @@ class LawyersApi {
   }
 
   /// Update profil lawyer sendiri (PATCH /api/lawyers/me).
-  Future<LawyerModel> updateProfile({String? name, String? specialty, String? city, int? pricePerHour, String? about, String? photoUrl}) async {
+  Future<LawyerModel> updateProfile({
+    String? name,
+    String? specialty,
+    String? city,
+    int? pricePerHour,
+    String? about,
+    String? photoUrl,
+    String? education,
+    String? certification,
+    String? languages,
+    String? consultationModes,
+  }) async {
     final data = await _api.patch('/api/lawyers/me', body: {
       if (name != null) 'name': name,
       if (specialty != null) 'specialty': specialty,
@@ -98,6 +123,10 @@ class LawyersApi {
       if (pricePerHour != null) 'pricePerHour': pricePerHour,
       if (about != null) 'about': about,
       if (photoUrl != null) 'photoUrl': photoUrl,
+      if (education != null) 'education': education,
+      if (certification != null) 'certification': certification,
+      if (languages != null) 'languages': languages,
+      if (consultationModes != null) 'consultationModes': consultationModes,
     });
     return LawyerModel.fromJson(Map<String, dynamic>.from(data as Map));
   }
